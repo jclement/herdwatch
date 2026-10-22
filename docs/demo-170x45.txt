@@ -1,0 +1,45 @@
+ herdwatch  relic DEMO  ●5 working ◆1 blocked ◌1 stalled ✔1 done ○3 idle                                                                                          10:48:03
+ CPU ██░░░░░░░░  18%   MEM ██████░░░░ 19G/31G   load 3.42  agents 84% 4.8G
+NEEDS YOU (5) ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BLOCKED rv-core        api            3m     Do you want to proceed?
+ RUNAWAY be dev         1842-export/be 3m     175% CPU · 5.5G
+ STALLED rv-perf        api            11m    quiet 11m · exec: go test -bench . ./internal/limiter
+ ASKS    web-lead       web            4m     Settings page now uses the new form components; all 212 tests pass. Want me to open the PR?
+ ASKS    notes          notes          3h10m  Conflicts now keep both copies. Should I also add a merge view?
+AGENTS (11) ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  STATE   K WORKSPACE    AGENT        REPO@BRANCH                          FOR  CPU%   MEM TASK                                 DOING
+● working C orchestrator orchestrator frontdoor@main                        2m   4.5  410M Front door                           Bash: agent-sync status
+● working C api          api-lead     api@develop                          14m    15  520M Rate limiter for public API          Edit: limiter.go
+● working X   ″          rv-sec       api@feature/rate-limit                6m    10  260M Security review: rate limiter        exec: rg -n 'X-Forwarded-For' internal/
+◌ stalled X   ″          rv-perf      api@feature/rate-limit               31m     ·  240M Performance review: rate limiter     exec: go test -bench . ./internal/limiter
+◆ BLOCKED C   ″          rv-core      api@feature/rate-limit                3m     ·  380M Correctness review: rate limiter     Do you want to proceed?
+? asks    C web          web-lead     web@main                              4m     ·  450M Settings page redesign               Settings page now uses the new form compo…
+● working C 1842-export  w-1842       app@feature/1842-csv-export          22m    47  1.3G CSV export for monthly report        Bash: be test ./export/...
+○ idle    C 2203-map     w-2203       app@feature/2203-map-layers          48m     ·  300M Map layer toggles                    Pushed feature/2203-map-layers and opened…
+? asks    C notes        notes        notes@main                        ≥3h10m     ·  290M Sync conflict handling               Conflicts now keep both copies. Should I …
+○ idle    X dotfiles     dotfiles     dotfiles@main                       ≥10h     ·  180M Hyprland keybinding cleanup          Removed 14 duplicate bindings.
+● working C voice        voice        voice@expr/wake-word                  9m   6.9  610M Wake word latency spike              Read: detector.rs
+PROCESSES & SERVERS ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ vite dev --port 5174 web/d…   3.2%  380M !be dev 1842-export/be         175%  5.5G  container postgres docker     5.1%  900M  chromium system                25%  2.1G
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

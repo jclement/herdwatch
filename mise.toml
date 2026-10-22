@@ -1,0 +1,61 @@
+[tools]
+go = "1.27.3"
+golangci-lint = "2.15.0"
+goreleaser = "2.18.3"
+"aqua:charmbracelet/freeze" = "0.2.2"
+
+[env]
+CGO_ENABLED = "0"
+
+[tasks.setup]
+description = "Download Go modules and install pinned tools"
+run = ["mise install", "go mod download"]
+
+[tasks.dev]
+description = "Run the live dashboard (run it in its own herdr tab)"
+run = "go run ."
+
+[tasks.demo]
+description = "Run the dashboard with fake agents"
+run = "go run . --demo"
+
+[tasks.build]
+description = "Build ./bin/herdwatch"
+run = "go build -trimpath -ldflags='-s -w' -o bin/herdwatch ."
+
+[tasks.test]
+description = "Run the unit tests (with the race detector, which needs cgo)"
+env = { CGO_ENABLED = "1" }
+run = "go test -race ./..."
+
+[tasks.lint]
+description = "Vet, lint and format-check (never modifies files)"
+run = [
+  "test -z \"$(gofmt -l .)\" || { gofmt -l .; echo 'gofmt: files need formatting (mise run fmt)'; exit 1; }",
+  "go vet ./...",
+  "golangci-lint run ./...",
+]
+
+[tasks.fmt]
+description = "Format the code"
+run = ["gofmt -w .", "go mod tidy"]
+
+[tasks.check]
+description = "lint + test: the gate before calling work done"
+depends = ["lint", "test"]
+
+[tasks.golden]
+description = "Rewrite the demo-frame golden file after an intended layout change"
+run = "go test ./internal/ui -update"
+
+[tasks.screenshots]
+description = "Render demo-mode screenshots into docs/"
+run = "scripts/screenshots.sh"
+
+[tasks.release-check]
+description = "Validate the goreleaser config and build a local snapshot into dist/"
+run = ["goreleaser check", "goreleaser release --snapshot --clean"]
+
+[tasks.release]
+description = "Publish a release for the current tag (CI only: needs GITHUB_TOKEN and HOMEBREW_TAP_GITHUB_TOKEN)"
+run = "goreleaser release --clean"

@@ -1,0 +1,131 @@
+# herdwatch
+
+A terminal dashboard to leave open while agentic coding sessions run in
+[herdr](https://herdr.dev). One screen shows every agent (Claude Code, Codex
+and anything else herdr detects), what each one is doing, who is stuck, and
+what the machine is spending on them.
+
+![herdwatch demo at 120x40](docs/demo-120x40.png)
+
+herdwatch is **read-only**. It never sends keys or prompts to a pane, and never
+starts, stops or closes anything. The only herdr commands it runs are
+`herdr api snapshot`, `herdr pane process-info` and `herdr pane read`.
+
+## What it shows
+
+- **Header:** agent counts by state, machine CPU, memory, load and swap, and
+  the CPU and memory used by all agent process trees together.
+- **NEEDS YOU:** what is waiting on you, most urgent first:
+  - `BLOCKED`: herdr sees an approval or question dialog. The question is read from the pane.
+  - `RUNAWAY`: a process tree over `--hot-cpu` for longer than `--hot-for`, or over `--hot-mem`.
+  - `STALLED`: herdr says the agent is working, but nothing has changed for `--stall`.
+  - `ASKS`: the agent finished and its last message asks you something ("Want me to open the PR?").
+  - `DONE`: finished, and not yet looked at in herdr.
+- **AGENTS:** one row per agent pane, in workspace order: state, Claude (`C`) or
+  Codex (`X`), workspace, agent name, repository and branch, how long it has been in
+  this state, CPU and memory of the pane's process tree, the task (herdr's terminal
+  title) and what it is doing now (its last tool call or message).
+- **PROCESSES & SERVERS:** dev servers and other commands running in plain herdr
+  panes, Docker containers, and anything else on the machine using a lot of CPU or memory.
+
+At 120x40 each agent gets two lines (task, then what it is doing) when there is
+room. Wider terminals use a separate DOING column; narrower ones drop columns,
+and when space runs out idle agents are hidden first (`i` shows them).
+
+| | |
+|---|---|
+| 170x45 | ![wide](docs/demo-170x45.png) |
+| 80x30 | ![narrow](docs/demo-80x30.png) |
+
+### Where the information comes from
+
+| | Source |
+|---|---|
+| Panes, agents, states, names, task titles | `herdr api snapshot`, once per refresh |
+| Process tree of each pane | `herdr pane process-info` once per pane (the shell pid is cached), then `/proc` |
+| What an agent is doing | the tail of its session log: `~/.claude/projects/<dir>/<session>.jsonl` or `~/.codex/sessions/…/rollout-*-<session>.jsonl`, re-read only when the file changes |
+| Blocked question, and agents without a session log | `herdr pane read` of the last 30 lines |
+| Repository and branch | `.git/HEAD`, read directly; no `git` process |
+| Machine totals | `/proc/stat`, `/proc/meminfo`, `/proc/loadavg` |
+
+herdr reports an agent's current state but not when it entered it, so ages
+are measured from when herdwatch first saw the state. On first sight the age is a
+lower bound and is shown as `≥3h10m`, seeded from the session log's last write.
+
+An agent counts as **stalled** when herdr says it is `working` and neither its
+session log nor its pane output (ignoring spinners and timers) has changed for
+the stall time. A long build or a `wait` command will trip it; the DOING text
+shows what it is waiting on.
+
+## Install
+
+```sh
+brew install jclement/tap/herdwatch
+```
+
+Or download a release archive from
+[GitHub releases](https://github.com/jclement/herdwatch/releases). Linux and macOS,
+amd64 and arm64. Process figures come from `/proc`, so on macOS only the herdr and
+session-log parts work.
+
+## Use
+
+```sh
+herdwatch                  # live dashboard; q quits, r refreshes, i toggles idle agents
+herdwatch --demo           # fake agents, no herdr needed
+herdwatch --once           # print one frame as plain text and exit
+herdwatch --once --color --width 160 --height 45
+```
+
+| Flag | Default | |
+|---|---|---|
+| `--interval` | `3s` | refresh period |
+| `--stall` | `5m` | working with no output for this long is stalled (also `HERDWATCH_STALL`) |
+| `--hot-cpu` | `80` | CPU% at which a process tree is hot |
+| `--hot-for` | `45s` | how long a tree must stay hot to be called runaway |
+| `--hot-mem` | `4096` | MiB at which a tree is runaway at once |
+| `--herdr` | `herdr` | herdr binary |
+
+`--once` exits 1 if herdr could not be read, so it doubles as a check.
+
+## Develop
+
+Everything goes through [mise](https://mise.jdx.dev), which pins Go,
+golangci-lint, goreleaser and freeze in `mise.toml`.
+
+```sh
+mise run setup         # install tools and Go modules
+mise run dev           # live dashboard (give it its own terminal or herdr tab); flags after --
+mise run golden        # rewrite the demo-frame golden file
+mise run demo          # demo mode
+mise run test          # unit tests, with the race detector
+mise run lint          # gofmt check, go vet, golangci-lint; changes nothing
+mise run fmt           # format
+mise run check         # lint + test: must pass before a change is done
+mise run build         # ./bin/herdwatch
+mise run screenshots   # regenerate docs/*.png and docs/*.txt from demo mode
+mise run release-check # validate .goreleaser.yaml and build a snapshot into dist/
+```
+
+The parsing tests replay sanitised recordings of real herdr output in
+`internal/herdr/testdata` and `internal/watch/testdata`. The demo frame at
+120x40 is a golden file; after an intended layout change, regenerate it with
+`mise run golden`.
+
+## Release
+
+Push a tag and the release workflow runs `mise run check`, then goreleaser,
+which publishes the archives and updates the formula in
+[jclement/homebrew-tap](https://github.com/jclement/homebrew-tap):
+
+```sh
+git tag -a v0.1.0 -m v0.1.0 && git push origin v0.1.0
+```
+
+The workflow needs a repository secret `HOMEBREW_TAP_GITHUB_TOKEN`: a token with
+write access to `jclement/homebrew-tap` (a fine-grained PAT with Contents: read and
+write on that repository).
+
+## License
+
+MIT

@@ -1,0 +1,1 @@
+{"id":"cli:pane:process_info","result":{"process_info":{"foreground_process_group_id":1506321,"foreground_processes":[{"argv":["/usr/bin/bash"],"cmdline":"/usr/bin/bash","cwd":"/home/dev/Work/relay","name":"bash","pid":1506321}],"pane_id":"w5Y:p3","shell_pid":1506321},"type":"pane_process_info"}}

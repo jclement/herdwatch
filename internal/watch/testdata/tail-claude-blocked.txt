@@ -1,0 +1,16 @@
+● I need to check the token table before changing the migration.
+
+● Bash(psql -c 'select count(*) from tokens')
+  ⎿  Running…
+
+────────────────────────────────────────────────────────────────────────────────
+ Bash command
+
+   psql -c 'select count(*) from tokens'
+   Count rows in the tokens table
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for psql commands in /home/dev/Work/api
+   3. No, and tell Claude what to do differently (esc)
+

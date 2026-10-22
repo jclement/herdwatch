@@ -1,0 +1,30 @@
+    628:                this.widgets[id] = { loading: false, generation, error: messageOf(e) };
+    675:export function messageOf(e: unknown): string {
+    + 90 lines (^t to expand)
+
+• Ran mkdir -p .review/out
+  └ (no output)
+
+• Added .review/out/rv-a.md (+45 -0)
+     1 +# rv-a: production deployment with the features off
+     2 +
+     3 +## Verdict
+    + Show details
+
+• Ran tail -5 .review/out/rv-a.md
+  └ I did not evaluate report business correctness, enabled-feature security comprehensively, bulk export performance, all warehouse migration SQL, mobile behavior end to end, actual production environment overrides, or a real downgra…
+
+    DONE
+    + 3 lines (^t to expand)
+
+• Wrote rv-a.md (.review/out/rv-a.md), ending with DONE.
+
+  No substantiated deployment blockers found. Documented file-sync configuration risk and the unconditional export correction. No builds or tests run.
+
+  Worked for 3m 13s • 10:47 AM
+
+
+› Ask Codex to do anything
+
+  GPT-6.1-Sol default · ~/.herdr/worktrees/app/feature-x · Complete rv-a review
+  ← for agents · ? for shortcuts

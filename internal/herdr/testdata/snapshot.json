@@ -1,0 +1,1744 @@
+{
+  "id": "cli:api:snapshot",
+  "result": {
+    "snapshot": {
+      "agents": [
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000022"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.local/share/claude-agent/frontdoor",
+          "focused": true,
+          "foreground_cwd": "/home/dev/.local/share/claude-agent/frontdoor",
+          "interactive_ready": true,
+          "name": "orchestrator",
+          "pane_id": "wV:p1",
+          "revision": 5,
+          "state_change_seq": 106,
+          "tab_id": "wV:t1",
+          "terminal_id": "term_65e6e09a99c221",
+          "terminal_title": "◑ Task title",
+          "terminal_title_stripped": "Claude Code",
+          "workspace_id": "wV"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000018"
+          },
+          "agent_status": "idle",
+          "completion_seq": 76,
+          "cwd": "/home/dev/Work/app",
+          "focused": false,
+          "foreground_cwd": "/home/dev/Work/app",
+          "pane_id": "w3:p1",
+          "revision": 2,
+          "state_change_seq": 76,
+          "tab_id": "w3:t1",
+          "terminal_id": "term_65e6e09a99c462",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w3"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000022"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/Work/claude-agent",
+          "focused": false,
+          "foreground_cwd": "/home/dev/Work/claude-agent",
+          "interactive_ready": true,
+          "name": "claude-agent",
+          "pane_id": "wT:p1",
+          "revision": 2,
+          "state_change_seq": 14,
+          "tab_id": "wT:t1",
+          "terminal_id": "term_65e6e09a99c6e3",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "wT"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000026"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/Work/voice",
+          "focused": false,
+          "foreground_cwd": "/home/dev/Work/voice",
+          "pane_id": "w4M:p3",
+          "revision": 2,
+          "state_change_seq": 15,
+          "tab_id": "w4M:t3",
+          "terminal_id": "term_65e6e09a99c814",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w4M"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000028"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/Work/relay",
+          "focused": false,
+          "foreground_cwd": "/home/dev/Work/relay",
+          "interactive_ready": true,
+          "name": "relay-lead",
+          "pane_id": "w5Y:p1",
+          "revision": 2,
+          "state_change_seq": 16,
+          "tab_id": "w5Y:t1",
+          "terminal_id": "term_65e6e09a99c975",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w5Y"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000023"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/.herdr/worktrees/relay/feature-hub",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/relay/feature-hub",
+          "interactive_ready": true,
+          "name": "sb-hub",
+          "pane_id": "w50:p1",
+          "revision": 2,
+          "state_change_seq": 17,
+          "tab_id": "w50:t1",
+          "terminal_id": "term_65e6e09a9a51e8",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w50"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000024"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/.herdr/worktrees/relay/feature-client",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/relay/feature-client",
+          "interactive_ready": true,
+          "name": "sb-client",
+          "pane_id": "w61:p1",
+          "revision": 2,
+          "state_change_seq": 18,
+          "tab_id": "w61:t1",
+          "terminal_id": "term_65e6e09a9a96aa",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w61"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000025"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/.herdr/worktrees/relay/expr-design-critique",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/relay/expr-design-critique",
+          "interactive_ready": true,
+          "name": "crit-a",
+          "pane_id": "w6C:p1",
+          "revision": 2,
+          "state_change_seq": 19,
+          "tab_id": "w6C:t1",
+          "terminal_id": "term_65e6e09a9a982b",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6C"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000026"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/.herdr/worktrees/relay/expr-design-critique",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/relay/expr-design-critique",
+          "interactive_ready": true,
+          "name": "crit-b",
+          "pane_id": "w6C:p3",
+          "revision": 2,
+          "state_change_seq": 20,
+          "tab_id": "w6C:t3",
+          "terminal_id": "term_65e6e09a9af04d",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6C"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "idle",
+          "completion_seq": 102,
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "interactive_ready": true,
+          "name": "be-reports",
+          "pane_id": "w6N:p1",
+          "revision": 3,
+          "state_change_seq": 102,
+          "tab_id": "w6N:t1",
+          "terminal_id": "term_65e702d559ac316",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "codex",
+          "agent_session": {
+            "agent": "codex",
+            "kind": "id",
+            "source": "herdr:codex",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "interactive_ready": true,
+          "name": "rv-off",
+          "pane_id": "w6N:p3",
+          "revision": 27,
+          "state_change_seq": 107,
+          "tab_id": "w6N:t3",
+          "terminal_id": "term_65e70948d4b331b",
+          "terminal_title": "Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "interactive_ready": true,
+          "name": "rv-perf-fb",
+          "pane_id": "w6N:p4",
+          "revision": 3,
+          "state_change_seq": 93,
+          "tab_id": "w6N:t4",
+          "terminal_id": "term_65e70975c4c5a1e",
+          "terminal_title": "◑ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "interactive_ready": true,
+          "name": "rv-reg",
+          "pane_id": "w6N:p5",
+          "revision": 3,
+          "state_change_seq": 94,
+          "tab_id": "w6N:t5",
+          "terminal_id": "term_65e70975cb0031f",
+          "terminal_title": "◐ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "interactive_ready": true,
+          "name": "rv-ops",
+          "pane_id": "w6N:p6",
+          "revision": 3,
+          "state_change_seq": 96,
+          "tab_id": "w6N:t6",
+          "terminal_id": "term_65e70975d1d9f20",
+          "terminal_title": "◑ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "codex",
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "interactive_ready": true,
+          "name": "rv-biz",
+          "pane_id": "w6N:p7",
+          "revision": 41,
+          "state_change_seq": 90,
+          "tab_id": "w6N:t7",
+          "terminal_id": "term_65e70975dbb6c21",
+          "terminal_title": "⠼ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "codex",
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "interactive_ready": true,
+          "name": "rv-sec",
+          "pane_id": "w6N:p8",
+          "revision": 54,
+          "state_change_seq": 91,
+          "tab_id": "w6N:t8",
+          "terminal_id": "term_65e70975e4c5a22",
+          "terminal_title": "⠸ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "interactive_ready": true,
+          "name": "rv-fac",
+          "pane_id": "w6N:p9",
+          "revision": 3,
+          "state_change_seq": 97,
+          "tab_id": "w6N:t9",
+          "terminal_id": "term_65e70975f143023",
+          "terminal_title": "◑ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000028"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "interactive_ready": true,
+          "name": "rv-frac",
+          "pane_id": "w6N:pA",
+          "revision": 3,
+          "state_change_seq": 98,
+          "tab_id": "w6N:tA",
+          "terminal_id": "term_65e70975f9eb724",
+          "terminal_title": "◐ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "codex",
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "interactive_ready": true,
+          "name": "rv-perf-cx",
+          "pane_id": "w6N:pB",
+          "revision": 33,
+          "state_change_seq": 92,
+          "tab_id": "w6N:tB",
+          "terminal_id": "term_65e7097607be425",
+          "terminal_title": "⠦ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000028"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "interactive_ready": true,
+          "name": "rv-core",
+          "pane_id": "w6N:pC",
+          "revision": 3,
+          "state_change_seq": 99,
+          "tab_id": "w6N:tC",
+          "terminal_id": "term_65e709761036626",
+          "terminal_title": "◑ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-1626-cleanup-job",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-1626-cleanup-job",
+          "interactive_ready": true,
+          "name": "be-1626",
+          "pane_id": "w6P:p1",
+          "revision": 3,
+          "state_change_seq": 74,
+          "tab_id": "w6P:t1",
+          "terminal_id": "term_65e709016976a19",
+          "terminal_title": "◐ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6P"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-2531-importer",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-2531-importer",
+          "interactive_ready": true,
+          "name": "be-2531",
+          "pane_id": "w6Q:p1",
+          "revision": 2,
+          "state_change_seq": 75,
+          "tab_id": "w6Q:t1",
+          "terminal_id": "term_65e70901ef4011a",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Claude Code",
+          "workspace_id": "w6Q"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/Work/herdwatch",
+          "focused": false,
+          "foreground_cwd": "/home/dev/Work/herdwatch",
+          "interactive_ready": true,
+          "name": "herdwatch",
+          "pane_id": "w6S:p1",
+          "revision": 3,
+          "state_change_seq": 104,
+          "tab_id": "w6S:t1",
+          "terminal_id": "term_65e709cb34ad927",
+          "terminal_title": "◑ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6S"
+        }
+      ],
+      "focused_pane_id": "wV:p1",
+      "focused_tab_id": "wV:t1",
+      "focused_workspace_id": "wV",
+      "panes": [
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000022"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.local/share/claude-agent/frontdoor",
+          "focused": true,
+          "foreground_cwd": "/home/dev/.local/share/claude-agent/frontdoor",
+          "pane_id": "wV:p1",
+          "revision": 5,
+          "scroll": {
+            "max_offset_from_bottom": 589,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "wV:t1",
+          "terminal_id": "term_65e6e09a99c221",
+          "terminal_title": "◑ Task title",
+          "terminal_title_stripped": "Claude Code",
+          "workspace_id": "wV"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000018"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/Work/app",
+          "focused": false,
+          "foreground_cwd": "/home/dev/Work/app",
+          "pane_id": "w3:p1",
+          "revision": 2,
+          "scroll": {
+            "max_offset_from_bottom": 814,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w3:t1",
+          "terminal_id": "term_65e6e09a99c462",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w3"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000022"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/Work/claude-agent",
+          "focused": false,
+          "foreground_cwd": "/home/dev/Work/claude-agent",
+          "pane_id": "wT:p1",
+          "revision": 2,
+          "scroll": {
+            "max_offset_from_bottom": 1757,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "wT:t1",
+          "terminal_id": "term_65e6e09a99c6e3",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "wT"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000026"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/Work/voice",
+          "focused": false,
+          "foreground_cwd": "/home/dev/Work/voice",
+          "pane_id": "w4M:p3",
+          "revision": 2,
+          "scroll": {
+            "max_offset_from_bottom": 820,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w4M:t3",
+          "terminal_id": "term_65e6e09a99c814",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w4M"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000028"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/Work/relay",
+          "focused": false,
+          "foreground_cwd": "/home/dev/Work/relay",
+          "pane_id": "w5Y:p1",
+          "revision": 2,
+          "scroll": {
+            "max_offset_from_bottom": 77,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w5Y:t1",
+          "terminal_id": "term_65e6e09a99c975",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w5Y"
+        },
+        {
+          "agent_status": "unknown",
+          "cwd": "/home/dev/Work/relay",
+          "focused": false,
+          "foreground_cwd": "/home/dev/Work/relay",
+          "pane_id": "w5Y:p3",
+          "revision": 1,
+          "scroll": {
+            "max_offset_from_bottom": 0,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w5Y:t3",
+          "terminal_id": "term_65e6e09a9a1056",
+          "terminal_title": "dev@box:~",
+          "terminal_title_stripped": "dev@box:~",
+          "workspace_id": "w5Y"
+        },
+        {
+          "agent_status": "unknown",
+          "cwd": "/home/dev/Work/relay",
+          "focused": false,
+          "foreground_cwd": "/home/dev/Work/relay",
+          "pane_id": "w5Y:p4",
+          "revision": 1,
+          "scroll": {
+            "max_offset_from_bottom": 0,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w5Y:t4",
+          "terminal_id": "term_65e6e09a9a4ea7",
+          "terminal_title": "dev@box:~",
+          "terminal_title_stripped": "dev@box:~",
+          "workspace_id": "w5Y"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000023"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/.herdr/worktrees/relay/feature-hub",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/relay/feature-hub",
+          "pane_id": "w50:p1",
+          "revision": 2,
+          "scroll": {
+            "max_offset_from_bottom": 152,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w50:t1",
+          "terminal_id": "term_65e6e09a9a51e8",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w50"
+        },
+        {
+          "agent_status": "unknown",
+          "cwd": "/home/dev/.herdr/worktrees/relay/feature-hub",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/relay/feature-hub",
+          "pane_id": "w50:p2",
+          "revision": 1,
+          "scroll": {
+            "max_offset_from_bottom": 0,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w50:t2",
+          "terminal_id": "term_65e6e09a9a9309",
+          "terminal_title": "dev@box:~",
+          "terminal_title_stripped": "dev@box:~",
+          "workspace_id": "w50"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000024"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/.herdr/worktrees/relay/feature-client",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/relay/feature-client",
+          "pane_id": "w61:p1",
+          "revision": 2,
+          "scroll": {
+            "max_offset_from_bottom": 1200,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w61:t1",
+          "terminal_id": "term_65e6e09a9a96aa",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w61"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000025"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/.herdr/worktrees/relay/expr-design-critique",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/relay/expr-design-critique",
+          "pane_id": "w6C:p1",
+          "revision": 2,
+          "scroll": {
+            "max_offset_from_bottom": 214,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6C:t1",
+          "terminal_id": "term_65e6e09a9a982b",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6C"
+        },
+        {
+          "agent_status": "unknown",
+          "cwd": "/home/dev/.herdr/worktrees/relay/expr-design-critique",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/relay/expr-design-critique",
+          "pane_id": "w6C:p2",
+          "revision": 1,
+          "scroll": {
+            "max_offset_from_bottom": 0,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6C:t2",
+          "terminal_id": "term_65e6e09a9aeeac",
+          "terminal_title": "dev@box:~",
+          "terminal_title_stripped": "dev@box:~",
+          "workspace_id": "w6C"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000026"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/.herdr/worktrees/relay/expr-design-critique",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/relay/expr-design-critique",
+          "pane_id": "w6C:p3",
+          "revision": 2,
+          "scroll": {
+            "max_offset_from_bottom": 156,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6C:t3",
+          "terminal_id": "term_65e6e09a9af04d",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6C"
+        },
+        {
+          "agent_status": "unknown",
+          "cwd": "/home/dev/.herdr/worktrees/relay/expr-design-critique",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/relay/expr-design-critique",
+          "pane_id": "w6C:p4",
+          "revision": 1,
+          "scroll": {
+            "max_offset_from_bottom": 0,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6C:t4",
+          "terminal_id": "term_65e6e09a9b4cce",
+          "terminal_title": "dev@box:~",
+          "terminal_title_stripped": "dev@box:~",
+          "workspace_id": "w6C"
+        },
+        {
+          "agent_status": "unknown",
+          "cwd": "/home/dev/.herdr/worktrees/relay/review-main-fdd2a19",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/relay/review-main-fdd2a19",
+          "pane_id": "w6D:p1",
+          "revision": 1,
+          "scroll": {
+            "max_offset_from_bottom": 0,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6D:t1",
+          "terminal_id": "term_65e6e09a9bac6f",
+          "terminal_title": "dev@box:~",
+          "terminal_title_stripped": "dev@box:~",
+          "workspace_id": "w6D"
+        },
+        {
+          "agent_status": "unknown",
+          "cwd": "/home/dev/.herdr/worktrees/relay/review-main-fdd2a19",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/relay/review-main-fdd2a19",
+          "pane_id": "w6D:p2",
+          "revision": 1,
+          "scroll": {
+            "max_offset_from_bottom": 0,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6D:t2",
+          "terminal_id": "term_65e6e09a9c8db10",
+          "terminal_title": "dev@box:~",
+          "terminal_title_stripped": "dev@box:~",
+          "workspace_id": "w6D"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "pane_id": "w6N:p1",
+          "revision": 3,
+          "scroll": {
+            "max_offset_from_bottom": 385,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6N:t1",
+          "terminal_id": "term_65e702d559ac316",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent_status": "unknown",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "pane_id": "w6N:p2",
+          "revision": 1,
+          "scroll": {
+            "max_offset_from_bottom": 0,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6N:t2",
+          "terminal_id": "term_65e703440ab9018",
+          "terminal_title": "dev@box:~",
+          "terminal_title_stripped": "dev@box:~",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "codex",
+          "agent_session": {
+            "agent": "codex",
+            "kind": "id",
+            "source": "herdr:codex",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "pane_id": "w6N:p3",
+          "revision": 27,
+          "scroll": {
+            "max_offset_from_bottom": 0,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6N:t3",
+          "terminal_id": "term_65e70948d4b331b",
+          "terminal_title": "Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "pane_id": "w6N:p4",
+          "revision": 3,
+          "scroll": {
+            "max_offset_from_bottom": 14,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6N:t4",
+          "terminal_id": "term_65e70975c4c5a1e",
+          "terminal_title": "◑ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "pane_id": "w6N:p5",
+          "revision": 3,
+          "scroll": {
+            "max_offset_from_bottom": 5,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6N:t5",
+          "terminal_id": "term_65e70975cb0031f",
+          "terminal_title": "◐ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "pane_id": "w6N:p6",
+          "revision": 3,
+          "scroll": {
+            "max_offset_from_bottom": 49,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6N:t6",
+          "terminal_id": "term_65e70975d1d9f20",
+          "terminal_title": "◑ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "codex",
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "pane_id": "w6N:p7",
+          "revision": 41,
+          "scroll": {
+            "max_offset_from_bottom": 0,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6N:t7",
+          "terminal_id": "term_65e70975dbb6c21",
+          "terminal_title": "⠼ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "codex",
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "pane_id": "w6N:p8",
+          "revision": 54,
+          "scroll": {
+            "max_offset_from_bottom": 0,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6N:t8",
+          "terminal_id": "term_65e70975e4c5a22",
+          "terminal_title": "⠸ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "pane_id": "w6N:p9",
+          "revision": 3,
+          "scroll": {
+            "max_offset_from_bottom": 16,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6N:t9",
+          "terminal_id": "term_65e70975f143023",
+          "terminal_title": "◑ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000028"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "pane_id": "w6N:pA",
+          "revision": 3,
+          "scroll": {
+            "max_offset_from_bottom": 0,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6N:tA",
+          "terminal_id": "term_65e70975f9eb724",
+          "terminal_title": "◐ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "codex",
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "pane_id": "w6N:pB",
+          "revision": 33,
+          "scroll": {
+            "max_offset_from_bottom": 0,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6N:tB",
+          "terminal_id": "term_65e7097607be425",
+          "terminal_title": "⠦ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000028"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-reports",
+          "pane_id": "w6N:pC",
+          "revision": 3,
+          "scroll": {
+            "max_offset_from_bottom": 37,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6N:tC",
+          "terminal_id": "term_65e709761036626",
+          "terminal_title": "◑ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-1626-cleanup-job",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-1626-cleanup-job",
+          "pane_id": "w6P:p1",
+          "revision": 3,
+          "scroll": {
+            "max_offset_from_bottom": 199,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6P:t1",
+          "terminal_id": "term_65e709016976a19",
+          "terminal_title": "◐ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6P"
+        },
+        {
+          "agent_status": "unknown",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-1626-cleanup-job",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-1626-cleanup-job",
+          "pane_id": "w6P:p2",
+          "revision": 1,
+          "scroll": {
+            "max_offset_from_bottom": 0,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6P:t2",
+          "terminal_id": "term_65e7096b6b94d1d",
+          "terminal_title": "dev@box:~",
+          "terminal_title_stripped": "dev@box:~",
+          "workspace_id": "w6P"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "idle",
+          "cwd": "/home/dev/.herdr/worktrees/app/feature-2531-importer",
+          "focused": false,
+          "foreground_cwd": "/home/dev/.herdr/worktrees/app/feature-2531-importer",
+          "pane_id": "w6Q:p1",
+          "revision": 2,
+          "scroll": {
+            "max_offset_from_bottom": 0,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6Q:t1",
+          "terminal_id": "term_65e70901ef4011a",
+          "terminal_title": "✳ Task title",
+          "terminal_title_stripped": "Claude Code",
+          "workspace_id": "w6Q"
+        },
+        {
+          "agent": "claude",
+          "agent_session": {
+            "agent": "claude",
+            "kind": "id",
+            "source": "herdr:claude",
+            "value": "00000000-0000-4000-8000-000000000027"
+          },
+          "agent_status": "working",
+          "cwd": "/home/dev/Work/herdwatch",
+          "focused": false,
+          "foreground_cwd": "/home/dev/Work/herdwatch",
+          "pane_id": "w6S:p1",
+          "revision": 3,
+          "scroll": {
+            "max_offset_from_bottom": 7,
+            "offset_from_bottom": 0,
+            "viewport_rows": 68
+          },
+          "tab_id": "w6S:t1",
+          "terminal_id": "term_65e709cb34ad927",
+          "terminal_title": "◑ Task title",
+          "terminal_title_stripped": "Task title",
+          "workspace_id": "w6S"
+        }
+      ],
+      "protocol": 22,
+      "tabs": [
+        {
+          "agent_status": "working",
+          "focused": true,
+          "label": "orchestrator",
+          "number": 1,
+          "pane_count": 1,
+          "tab_id": "wV:t1",
+          "workspace_id": "wV"
+        },
+        {
+          "agent_status": "idle",
+          "focused": false,
+          "label": "1",
+          "number": 1,
+          "pane_count": 1,
+          "tab_id": "w3:t1",
+          "workspace_id": "w3"
+        },
+        {
+          "agent_status": "idle",
+          "focused": false,
+          "label": "1",
+          "number": 1,
+          "pane_count": 1,
+          "tab_id": "wT:t1",
+          "workspace_id": "wT"
+        },
+        {
+          "agent_status": "idle",
+          "focused": false,
+          "label": "1",
+          "number": 3,
+          "pane_count": 1,
+          "tab_id": "w4M:t3",
+          "workspace_id": "w4M"
+        },
+        {
+          "agent_status": "idle",
+          "focused": false,
+          "label": "1",
+          "number": 1,
+          "pane_count": 1,
+          "tab_id": "w5Y:t1",
+          "workspace_id": "w5Y"
+        },
+        {
+          "agent_status": "unknown",
+          "focused": false,
+          "label": "hub",
+          "number": 3,
+          "pane_count": 1,
+          "tab_id": "w5Y:t3",
+          "workspace_id": "w5Y"
+        },
+        {
+          "agent_status": "unknown",
+          "focused": false,
+          "label": "client-box",
+          "number": 4,
+          "pane_count": 1,
+          "tab_id": "w5Y:t4",
+          "workspace_id": "w5Y"
+        },
+        {
+          "agent_status": "idle",
+          "focused": false,
+          "label": "1",
+          "number": 1,
+          "pane_count": 1,
+          "tab_id": "w50:t1",
+          "workspace_id": "w50"
+        },
+        {
+          "agent_status": "unknown",
+          "focused": false,
+          "label": "dev",
+          "number": 2,
+          "pane_count": 1,
+          "tab_id": "w50:t2",
+          "workspace_id": "w50"
+        },
+        {
+          "agent_status": "idle",
+          "focused": false,
+          "label": "1",
+          "number": 1,
+          "pane_count": 1,
+          "tab_id": "w61:t1",
+          "workspace_id": "w61"
+        },
+        {
+          "agent_status": "idle",
+          "focused": false,
+          "label": "1",
+          "number": 1,
+          "pane_count": 1,
+          "tab_id": "w6C:t1",
+          "workspace_id": "w6C"
+        },
+        {
+          "agent_status": "unknown",
+          "focused": false,
+          "label": "crit voice",
+          "number": 2,
+          "pane_count": 1,
+          "tab_id": "w6C:t2",
+          "workspace_id": "w6C"
+        },
+        {
+          "agent_status": "idle",
+          "focused": false,
+          "label": "crit glance",
+          "number": 3,
+          "pane_count": 1,
+          "tab_id": "w6C:t3",
+          "workspace_id": "w6C"
+        },
+        {
+          "agent_status": "unknown",
+          "focused": false,
+          "label": "crit review",
+          "number": 4,
+          "pane_count": 1,
+          "tab_id": "w6C:t4",
+          "workspace_id": "w6C"
+        },
+        {
+          "agent_status": "unknown",
+          "focused": false,
+          "label": "1",
+          "number": 1,
+          "pane_count": 1,
+          "tab_id": "w6D:t1",
+          "workspace_id": "w6D"
+        },
+        {
+          "agent_status": "unknown",
+          "focused": false,
+          "label": "review",
+          "number": 2,
+          "pane_count": 1,
+          "tab_id": "w6D:t2",
+          "workspace_id": "w6D"
+        },
+        {
+          "agent_status": "idle",
+          "focused": false,
+          "label": "1",
+          "number": 1,
+          "pane_count": 1,
+          "tab_id": "w6N:t1",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent_status": "unknown",
+          "focused": false,
+          "label": "2",
+          "number": 2,
+          "pane_count": 1,
+          "tab_id": "w6N:t2",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent_status": "idle",
+          "focused": false,
+          "label": "rv-off",
+          "number": 3,
+          "pane_count": 1,
+          "tab_id": "w6N:t3",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent_status": "working",
+          "focused": false,
+          "label": "rv-perf-fb",
+          "number": 4,
+          "pane_count": 1,
+          "tab_id": "w6N:t4",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent_status": "working",
+          "focused": false,
+          "label": "rv-reg",
+          "number": 5,
+          "pane_count": 1,
+          "tab_id": "w6N:t5",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent_status": "working",
+          "focused": false,
+          "label": "rv-ops",
+          "number": 6,
+          "pane_count": 1,
+          "tab_id": "w6N:t6",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent_status": "working",
+          "focused": false,
+          "label": "rv-biz",
+          "number": 7,
+          "pane_count": 1,
+          "tab_id": "w6N:t7",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent_status": "working",
+          "focused": false,
+          "label": "rv-sec",
+          "number": 8,
+          "pane_count": 1,
+          "tab_id": "w6N:t8",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent_status": "working",
+          "focused": false,
+          "label": "rv-fac",
+          "number": 9,
+          "pane_count": 1,
+          "tab_id": "w6N:t9",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent_status": "working",
+          "focused": false,
+          "label": "rv-frac",
+          "number": 10,
+          "pane_count": 1,
+          "tab_id": "w6N:tA",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent_status": "working",
+          "focused": false,
+          "label": "rv-perf-cx",
+          "number": 11,
+          "pane_count": 1,
+          "tab_id": "w6N:tB",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent_status": "working",
+          "focused": false,
+          "label": "rv-core",
+          "number": 12,
+          "pane_count": 1,
+          "tab_id": "w6N:tC",
+          "workspace_id": "w6N"
+        },
+        {
+          "agent_status": "working",
+          "focused": false,
+          "label": "1",
+          "number": 1,
+          "pane_count": 1,
+          "tab_id": "w6P:t1",
+          "workspace_id": "w6P"
+        },
+        {
+          "agent_status": "unknown",
+          "focused": false,
+          "label": "app",
+          "number": 2,
+          "pane_count": 1,
+          "tab_id": "w6P:t2",
+          "workspace_id": "w6P"
+        },
+        {
+          "agent_status": "idle",
+          "focused": false,
+          "label": "1",
+          "number": 1,
+          "pane_count": 1,
+          "tab_id": "w6Q:t1",
+          "workspace_id": "w6Q"
+        },
+        {
+          "agent_status": "working",
+          "focused": false,
+          "label": "1",
+          "number": 1,
+          "pane_count": 1,
+          "tab_id": "w6S:t1",
+          "workspace_id": "w6S"
+        }
+      ],
+      "version": "0.9.5",
+      "workspaces": [
+        {
+          "active_tab_id": "wV:t1",
+          "agent_status": "working",
+          "focused": true,
+          "label": "orchestrator",
+          "number": 1,
+          "pane_count": 1,
+          "tab_count": 1,
+          "workspace_id": "wV"
+        },
+        {
+          "active_tab_id": "w3:t1",
+          "agent_status": "idle",
+          "focused": false,
+          "label": "app",
+          "number": 2,
+          "pane_count": 1,
+          "tab_count": 1,
+          "workspace_id": "w3",
+          "worktree": {
+            "checkout_path": "/home/dev/Work/be",
+            "is_linked_worktree": false,
+            "repo_key": "/home/dev/Work/be/.git",
+            "repo_name": "be",
+            "repo_root": "/home/dev/Work/be"
+          }
+        },
+        {
+          "active_tab_id": "wT:t1",
+          "agent_status": "idle",
+          "focused": false,
+          "label": "claude-agent",
+          "number": 3,
+          "pane_count": 1,
+          "tab_count": 1,
+          "workspace_id": "wT",
+          "worktree": {
+            "checkout_path": "/home/dev/Work/claude-agent",
+            "is_linked_worktree": false,
+            "repo_key": "/home/dev/Work/claude-agent/.git",
+            "repo_name": "claude-agent",
+            "repo_root": "/home/dev/Work/claude-agent"
+          }
+        },
+        {
+          "active_tab_id": "w4M:t3",
+          "agent_status": "idle",
+          "focused": false,
+          "label": "voice",
+          "number": 4,
+          "pane_count": 1,
+          "tab_count": 1,
+          "workspace_id": "w4M",
+          "worktree": {
+            "checkout_path": "/home/dev/Work/voice-linux",
+            "is_linked_worktree": false,
+            "repo_key": "/home/dev/Work/voice-linux/.git",
+            "repo_name": "voice-linux",
+            "repo_root": "/home/dev/Work/voice-linux"
+          }
+        },
+        {
+          "active_tab_id": "w5Y:t1",
+          "agent_status": "idle",
+          "focused": false,
+          "label": "relay",
+          "number": 5,
+          "pane_count": 3,
+          "tab_count": 3,
+          "workspace_id": "w5Y",
+          "worktree": {
+            "checkout_path": "/home/dev/Work/relay",
+            "is_linked_worktree": false,
+            "repo_key": "/home/dev/Work/relay/.git",
+            "repo_name": "relay",
+            "repo_root": "/home/dev/Work/relay"
+          }
+        },
+        {
+          "active_tab_id": "w50:t1",
+          "agent_status": "idle",
+          "focused": false,
+          "label": "sb hub",
+          "number": 6,
+          "pane_count": 2,
+          "tab_count": 2,
+          "workspace_id": "w50",
+          "worktree": {
+            "checkout_path": "/home/dev/.herdr/worktrees/relay/feature-hub",
+            "is_linked_worktree": true,
+            "repo_key": "/home/dev/Work/relay/.git",
+            "repo_name": "relay",
+            "repo_root": "/home/dev/Work/relay"
+          }
+        },
+        {
+          "active_tab_id": "w61:t1",
+          "agent_status": "idle",
+          "focused": false,
+          "label": "sb client",
+          "number": 7,
+          "pane_count": 1,
+          "tab_count": 1,
+          "workspace_id": "w61",
+          "worktree": {
+            "checkout_path": "/home/dev/.herdr/worktrees/relay/feature-client",
+            "is_linked_worktree": true,
+            "repo_key": "/home/dev/Work/relay/.git",
+            "repo_name": "relay",
+            "repo_root": "/home/dev/Work/relay"
+          }
+        },
+        {
+          "active_tab_id": "w6C:t1",
+          "agent_status": "idle",
+          "focused": false,
+          "label": "design critique",
+          "number": 8,
+          "pane_count": 4,
+          "tab_count": 4,
+          "workspace_id": "w6C",
+          "worktree": {
+            "checkout_path": "/home/dev/.herdr/worktrees/relay/expr-design-critique",
+            "is_linked_worktree": true,
+            "repo_key": "/home/dev/Work/relay/.git",
+            "repo_name": "relay",
+            "repo_root": "/home/dev/Work/relay"
+          }
+        },
+        {
+          "active_tab_id": "w6D:t1",
+          "agent_status": "unknown",
+          "focused": false,
+          "label": "review main",
+          "number": 9,
+          "pane_count": 2,
+          "tab_count": 2,
+          "workspace_id": "w6D",
+          "worktree": {
+            "checkout_path": "/home/dev/.herdr/worktrees/relay/review-main-fdd2a19",
+            "is_linked_worktree": true,
+            "repo_key": "/home/dev/Work/relay/.git",
+            "repo_name": "relay",
+            "repo_root": "/home/dev/Work/relay"
+          }
+        },
+        {
+          "active_tab_id": "w6N:t1",
+          "agent_status": "working",
+          "focused": false,
+          "label": "feature reports",
+          "number": 10,
+          "pane_count": 12,
+          "tab_count": 12,
+          "workspace_id": "w6N",
+          "worktree": {
+            "checkout_path": "/home/dev/.herdr/worktrees/be/feature-reports",
+            "is_linked_worktree": true,
+            "repo_key": "/home/dev/Work/be/.git",
+            "repo_name": "be",
+            "repo_root": "/home/dev/Work/be"
+          }
+        },
+        {
+          "active_tab_id": "w6P:t1",
+          "agent_status": "working",
+          "focused": false,
+          "label": "1626 cleanup job",
+          "number": 11,
+          "pane_count": 2,
+          "tab_count": 2,
+          "workspace_id": "w6P",
+          "worktree": {
+            "checkout_path": "/home/dev/.herdr/worktrees/be/feature-1626-cleanup-job",
+            "is_linked_worktree": true,
+            "repo_key": "/home/dev/Work/be/.git",
+            "repo_name": "be",
+            "repo_root": "/home/dev/Work/be"
+          }
+        },
+        {
+          "active_tab_id": "w6Q:t1",
+          "agent_status": "idle",
+          "focused": false,
+          "label": "2531 importer",
+          "number": 12,
+          "pane_count": 1,
+          "tab_count": 1,
+          "workspace_id": "w6Q",
+          "worktree": {
+            "checkout_path": "/home/dev/.herdr/worktrees/be/feature-2531-importer",
+            "is_linked_worktree": true,
+            "repo_key": "/home/dev/Work/be/.git",
+            "repo_name": "be",
+            "repo_root": "/home/dev/Work/be"
+          }
+        },
+        {
+          "active_tab_id": "w6S:t1",
+          "agent_status": "working",
+          "focused": false,
+          "label": "herdwatch",
+          "number": 13,
+          "pane_count": 1,
+          "tab_count": 1,
+          "workspace_id": "w6S"
+        }
+      ]
+    },
+    "type": "session_snapshot"
+  }
+}
