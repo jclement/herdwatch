@@ -10,7 +10,7 @@ shot() { # name width height
   ./bin/herdwatch --demo --once --width "$w" --height "$h" > "docs/$name.txt"
   ./bin/herdwatch --demo --once --color --width "$w" --height "$h" > "$tmp/$name.ansi"
   # freeze's own PNG writer hangs on this machine; its SVG is fine.
-  freeze "$tmp/$name.ansi" --language ansi --window --padding 20 --background "#1e1e2e" \
+  freeze "$tmp/$name.ansi" --language ansi --window --padding 20 --background "#1e1e2e" --font.family "BitstromWera Nerd Font Mono" \
     --output "$tmp/$name.svg" < /dev/null > /dev/null
   rsvg-convert --zoom 1.5 "$tmp/$name.svg" -o "docs/$name.png"
   echo "docs/$name.png"

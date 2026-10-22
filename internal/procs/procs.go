@@ -272,3 +272,111 @@ func (s *Sampler) Cmdline(pid int) string {
 	}
 	return strings.TrimSpace(strings.ReplaceAll(string(b), "\x00", " "))
 }
+
+// ListenPorts maps the socket inode of every listening TCP socket in the
+// host's network namespace to its port, from /proc/net/tcp and tcp6.
+func (s *Sampler) ListenPorts() map[uint64]int {
+	root := s.Root
+	if root == "" {
+		root = "/proc"
+	}
+	out := map[uint64]int{}
+	for _, f := range []string{"net/tcp", "net/tcp6"} {
+		if b, err := os.ReadFile(filepath.Join(root, f)); err == nil {
+			for ino, port := range ParseListen(b) {
+				out[ino] = port
+			}
+		}
+	}
+	return out
+}
+
+// NetnsPorts lists the TCP ports listening inside pid's network namespace.
+// For a container's process these are the container's own ports, which
+// are readable even when its file descriptors are not.
+func (s *Sampler) NetnsPorts(pid int) []int {
+	root := s.Root
+	if root == "" {
+		root = "/proc"
+	}
+	set := map[int]bool{}
+	for _, f := range []string{"net/tcp", "net/tcp6"} {
+		if b, err := os.ReadFile(filepath.Join(root, strconv.Itoa(pid), f)); err == nil {
+			for _, port := range ParseListen(b) {
+				set[port] = true
+			}
+		}
+	}
+	return sortedPorts(set)
+}
+
+// ParseListen reads /proc/net/tcp{,6} and returns inode -> port for sockets
+// in the LISTEN state.
+func ParseListen(b []byte) map[uint64]int {
+	out := map[uint64]int{}
+	sc := bufio.NewScanner(bytes.NewReader(b))
+	for sc.Scan() {
+		f := strings.Fields(sc.Text())
+		// sl local_address rem_address st tx:rx tr:when retrnsmt uid timeout inode
+		if len(f) < 10 || f[3] != "0A" {
+			continue
+		}
+		_, hexPort, ok := strings.Cut(f[1], ":")
+		if !ok {
+			continue
+		}
+		port, err := strconv.ParseUint(hexPort, 16, 16)
+		ino, err2 := strconv.ParseUint(f[9], 10, 64)
+		if err != nil || err2 != nil || ino == 0 {
+			continue
+		}
+		out[ino] = int(port)
+	}
+	return out
+}
+
+// Ports lists the ports that pids listen on, given ListenPorts' map. Processes
+// whose file descriptors cannot be read are skipped.
+func (s *Sampler) Ports(pids []int, listen map[uint64]int) []int {
+	if len(listen) == 0 {
+		return nil
+	}
+	root := s.Root
+	if root == "" {
+		root = "/proc"
+	}
+	set := map[int]bool{}
+	for _, pid := range pids {
+		dir := filepath.Join(root, strconv.Itoa(pid), "fd")
+		ents, err := os.ReadDir(dir)
+		if err != nil {
+			continue
+		}
+		for _, e := range ents {
+			l, err := os.Readlink(filepath.Join(dir, e.Name()))
+			if err != nil || !strings.HasPrefix(l, "socket:[") {
+				continue
+			}
+			ino, err := strconv.ParseUint(strings.TrimSuffix(strings.TrimPrefix(l, "socket:["), "]"), 10, 64)
+			if err != nil {
+				continue
+			}
+			if port, ok := listen[ino]; ok {
+				set[port] = true
+			}
+		}
+	}
+	return sortedPorts(set)
+}
+
+func sortedPorts(set map[int]bool) []int {
+	if len(set) == 0 {
+		return nil
+	}
+	out := make([]int, 0, len(set))
+	for p := range set {
+		out = append(out, p)
+	}
+	sort.Ints(out)
+	return out
+}

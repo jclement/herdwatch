@@ -17,6 +17,7 @@ type Config struct {
 	HotFor     time.Duration // ...and runaway once it has been hot this long
 	HotMem     uint64        // a tree above this RSS is runaway at once
 	TailLines  int           // pane lines read for blocked and log-less agents
+	Settle     time.Duration // a row moves to a new group only after it has held this long
 }
 
 func DefaultConfig() Config {
@@ -27,6 +28,7 @@ func DefaultConfig() Config {
 		HotFor:     45 * time.Second,
 		HotMem:     4 << 30,
 		TailLines:  30,
+		Settle:     6 * time.Second,
 	}
 }
 
@@ -57,6 +59,29 @@ type Row struct {
 	RSS       uint64
 	Procs     int
 	Focused   bool
+	Group     string // GroupAttn, GroupWorking or GroupIdle, after settling
+}
+
+// Agent groups, in the order the table shows them.
+const (
+	GroupAttn    = "attn"
+	GroupWorking = "working"
+	GroupIdle    = "idle"
+)
+
+// Groups lists the groups in display order.
+var Groups = []string{GroupAttn, GroupWorking, GroupIdle}
+
+// GroupOf is the group a row belongs in right now, before settling: anything
+// waiting on Jeff, then agents at work, then the rest.
+func GroupOf(r Row) string {
+	switch {
+	case r.Status == "blocked", r.Stalled, r.Status == "done", r.Offer && r.Status != "working":
+		return GroupAttn
+	case r.Status == "working":
+		return GroupWorking
+	}
+	return GroupIdle
 }
 
 // IsAgent reports whether an agent was detected in the pane.
@@ -96,17 +121,31 @@ func numeric(s string) bool {
 	return s != ""
 }
 
-// Hot is a process tree using a lot of CPU or memory.
+// Kinds of Hot entry.
+const (
+	KindAgent     = "agent"     // an agent pane's process tree
+	KindPane      = "pane"      // a plain pane running something: a dev server, a watcher
+	KindContainer = "container" // a Docker or Podman container
+	KindProcess   = "process"   // other processes on the machine, summed by name
+)
+
+// Hot is a process tree, or a set of same-named processes, and what it uses.
 type Hot struct {
-	Label   string // what it is: command, container, pane
-	Where   string // pane label or "system"
+	Kind    string
+	Label   string // what it is: command, container, process name
+	Where   string // pane place, "docker" or "system"
 	PID     int
+	Count   int // processes
+	Ports   []int
+	Inside  bool // Ports are the container's own, not necessarily published
 	CPU     float64
 	RSS     uint64
 	For     time.Duration // how long it has been hot
 	Runaway bool
-	Agent   bool // the tree is an agent's pane
 }
+
+// IsService reports whether the entry belongs in the services table.
+func (h Hot) IsService() bool { return h.Kind == KindPane || h.Kind == KindContainer }
 
 // Attention kinds, in the order they are shown.
 const (
@@ -135,12 +174,18 @@ type State struct {
 	Machine   procs.Machine
 	AgentsCPU float64
 	AgentsRSS uint64
-	Agents    []Row
-	Panes     []Row // non-agent panes with something running
-	Hot       []Hot
-	Attention []Attn
-	Err       string
-	Demo      bool
+	// Services are plain panes and containers.
+	ServicesCPU float64
+	ServicesRSS uint64
+	// Recent machine CPU% and memory-used%, oldest first.
+	CPUHistory []float64
+	MemHistory []float64
+	Agents     []Row
+	Panes      []Row // non-agent panes with something running
+	Hot        []Hot
+	Attention  []Attn
+	Err        string
+	Demo       bool
 }
 
 // Counts returns how many agents are in each status.

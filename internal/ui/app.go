@@ -25,6 +25,7 @@ type Model struct {
 	st       *watch.State
 	w, h     int
 	showIdle bool
+	sort     string
 	busy     bool
 }
 
@@ -67,6 +68,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		case "i":
 			m.showIdle = !m.showIdle
+		case "s":
+			m.sort = map[string]string{"": "cpu", "cpu": "mem", "mem": ""}[m.sort]
 		}
 	case tickMsg:
 		cmds := []tea.Cmd{m.tick()}
@@ -86,7 +89,7 @@ func (m Model) View() string {
 		return "herdwatch: reading herdr…"
 	}
 	return Render(m.st, m.styles, Options{
-		Width: m.w, Height: m.h, ShowIdle: m.showIdle, Footer: true,
+		Width: m.w, Height: m.h, ShowIdle: m.showIdle, Sort: m.sort, Footer: true,
 		StallAfter: m.stall, Interval: m.interval.String(),
 	})
 }

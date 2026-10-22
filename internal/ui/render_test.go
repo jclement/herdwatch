@@ -6,6 +6,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
@@ -86,5 +87,76 @@ func TestRenderEmptyAndError(t *testing.T) {
 	out := Render(st, plain(), Options{Width: 100, Height: 15})
 	if !strings.Contains(out, "server not running") || !strings.Contains(out, "no agents in herdr") {
 		t.Errorf("error frame:\n%s", out)
+	}
+}
+
+// Agents are grouped; inside a group they keep their order unless sorted.
+func TestOrdered(t *testing.T) {
+	rows := []watch.Row{
+		{Name: "a", Status: "idle", CPU: 1},
+		{Name: "b", Status: "working", CPU: 5, RSS: 9},
+		{Name: "c", Status: "blocked"},
+		{Name: "d", Status: "working", CPU: 50, RSS: 1},
+		// Settled in the working group though herdr already says idle.
+		{Name: "e", Status: "idle", Group: watch.GroupWorking, CPU: 20},
+	}
+	names := func(rs []watch.Row) string {
+		var b strings.Builder
+		for _, r := range rs {
+			b.WriteString(r.Name)
+		}
+		return b.String()
+	}
+	for by, want := range map[string]string{"": "cbdea", "cpu": "cdeba", "mem": "cbdea"} {
+		if got := names(ordered(rows, by)); got != want {
+			t.Errorf("ordered(%q) = %s, want %s", by, got, want)
+		}
+	}
+}
+
+func TestDoneCollapses(t *testing.T) {
+	st := &watch.State{At: time.Now()}
+	for _, n := range []string{"a1", "a2", "a3", "a4"} {
+		st.Agents = append(st.Agents, watch.Row{Name: n, Status: "done"})
+	}
+	st.Agents = append(st.Agents, watch.Row{Name: "stuck", Status: "blocked", Question: "Proceed?"})
+	st.Attention = watch.Attention(st)
+	lines := attention(st, plain(), 120)
+	if len(lines) != 3 || !strings.Contains(lines[1], "BLOCKED") || !strings.Contains(lines[2], "4 agents") ||
+		!strings.Contains(lines[2], "a1, a2, a3, a4") {
+		t.Errorf("strip:\n%s", strings.Join(lines, "\n"))
+	}
+}
+
+func TestBars(t *testing.T) {
+	s := plain()
+	for _, w := range []int{1, 7, 30} {
+		for _, p := range []float64{-5, 0, 33.3, 99.9, 100, 250} {
+			if got := lipgloss.Width(s.meter(p, w, s.Bar)); got != w {
+				t.Errorf("meter(%v, %d) is %d wide", p, w, got)
+			}
+			if got := lipgloss.Width(s.stacked(w, seg{p, "█", s.Bar}, seg{40, "▓", s.Svc})); got != w {
+				t.Errorf("stacked(%d, %v) is %d wide", w, p, got)
+			}
+		}
+	}
+	if got := s.stacked(10, seg{20, "█", s.Bar}, seg{30, "▓", s.Svc}, seg{10, "▒", s.Other}); got != "██▓▓▓▒░░░░" {
+		t.Errorf("stacked = %q", got)
+	}
+	if got := s.spark([]float64{0, 50, 100, 100}, 3); got != "▅██" {
+		t.Errorf("spark = %q", got)
+	}
+}
+
+// Cut short, the services table keeps the one that is running away.
+func TestServicesKeepRunaway(t *testing.T) {
+	svc := []watch.Hot{
+		{Kind: watch.KindPane, Label: "calm-1", CPU: 1},
+		{Kind: watch.KindPane, Label: "calm-2", CPU: 2},
+		{Kind: watch.KindPane, Label: "hog", CPU: 300, Runaway: true},
+	}
+	out := strings.Join(serviceTable(svc, plain(), 80, 2), "\n")
+	if !strings.Contains(out, "hog") || strings.Contains(out, "calm-1") || !strings.Contains(out, "2 more") {
+		t.Errorf("table:\n%s", out)
 	}
 }

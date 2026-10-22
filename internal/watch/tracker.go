@@ -20,6 +20,10 @@ type track struct {
 	fingerprint string
 	activity    time.Time
 	seen        bool
+
+	group     string // the group the row is shown in
+	pending   string // a different group it has been in since pendSince
+	pendSince time.Time
 }
 
 func NewTracker() *Tracker {
@@ -80,6 +84,25 @@ func (t *Tracker) Observe(pane string, o Observation, now time.Time, stallAfter 
 		Activity: tr.activity,
 		Stalled:  o.Status == "working" && stallAfter > 0 && now.Sub(tr.activity) >= stallAfter,
 	}
+}
+
+// Settle returns the group to show a pane in. A pane changes group only once
+// its new group has held for hold, so that a brief flicker of state does not
+// move its row. Observe must have been called for the pane first.
+func (t *Tracker) Settle(pane, group string, now time.Time, hold time.Duration) string {
+	tr, ok := t.panes[pane]
+	if !ok {
+		return group
+	}
+	switch {
+	case tr.group == "" || group == tr.group || hold <= 0:
+		tr.group, tr.pending = group, ""
+	case group != tr.pending:
+		tr.pending, tr.pendSince = group, now
+	case now.Sub(tr.pendSince) >= hold:
+		tr.group, tr.pending = group, ""
+	}
+	return tr.group
 }
 
 // Hot records whether key is hot now and returns for how long it has been.

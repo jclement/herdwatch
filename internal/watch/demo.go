@@ -81,24 +81,45 @@ func (d *Demo) Frame(n int) *State {
 		}
 		r.Approx = a.sinceMin > 100
 		r.Stalled = r.Status == "working" && now.Sub(r.Activity) >= cfg.StallAfter
+		r.Group = GroupOf(r)
 		st.AgentsCPU += r.CPU
 		st.AgentsRSS += r.RSS
 		st.Agents = append(st.Agents, r)
 	}
+	ports := map[string][]int{"vite dev --port 5174": {5174}, "be dev": {8080, 8081}}
 	for _, p := range st.Panes {
 		runaway := p.CPU >= cfg.HotCPU
-		st.Hot = append(st.Hot, Hot{Label: p.Command, Where: p.Place(), PID: 40000, CPU: p.CPU, RSS: p.RSS, For: 3 * time.Minute, Runaway: runaway})
+		st.Hot = append(st.Hot, Hot{Kind: KindPane, Label: p.Command, Where: p.Place(), PID: 40000, Count: p.Procs,
+			Ports: ports[p.Command], CPU: p.CPU, RSS: p.RSS, For: 3 * time.Minute, Runaway: runaway})
 	}
 	st.Hot = append(st.Hot,
-		Hot{Label: "container postgres", Where: "docker", PID: 41000, CPU: 4.1 * wobble(1), RSS: 900 << 20},
-		Hot{Label: "chromium", Where: "system", PID: 42000, CPU: 22 * wobble(2), RSS: 2100 << 20},
+		Hot{Kind: KindContainer, Label: "postgres", Where: "docker", PID: 41000, Count: 9, Ports: []int{5432}, Inside: true, CPU: 4.1 * wobble(1), RSS: 900 << 20},
+		Hot{Kind: KindContainer, Label: "redis-server", Where: "docker", PID: 41100, Count: 2, Ports: []int{6379}, Inside: true, CPU: 0.6, RSS: 40 << 20},
+		Hot{Kind: KindProcess, Label: "chromium", Where: "system", PID: 42000, Count: 31, CPU: 22 * wobble(2), RSS: 4300 << 20},
+		Hot{Kind: KindProcess, Label: "code", Where: "system", PID: 42100, Count: 14, CPU: 6 * wobble(3), RSS: 1900 << 20},
+		Hot{Kind: KindProcess, Label: "herdr", Where: "system", PID: 42200, Count: 1, CPU: 3.5, RSS: 310 << 20},
+		Hot{Kind: KindProcess, Label: "Xwayland", Where: "system", PID: 42300, Count: 1, CPU: 1.2, RSS: 280 << 20},
 	)
+	SortHot(st.Hot)
 	st.Machine.CPU = 0
 	for _, h := range st.Hot {
 		st.Machine.CPU += h.CPU
+		if h.IsService() {
+			st.ServicesCPU += h.CPU
+			st.ServicesRSS += h.RSS
+		}
 	}
 	st.Machine.CPU = (st.Machine.CPU + st.AgentsCPU) / float64(st.Machine.CPUs)
 	st.Machine.MemUsed = 19<<30 + uint64(n%7)<<26
+	// A few minutes of history: a build that ramped up and is easing off.
+	for i := range 60 {
+		k := float64(n + i - 60)
+		spike := 55 * math.Exp(-math.Pow((float64(i)-38)/6, 2))
+		st.CPUHistory = append(st.CPUHistory, 14+spike+5*math.Sin(k/2.3)+3*math.Sin(k/0.9))
+		st.MemHistory = append(st.MemHistory, 55+float64(i)/10+2*math.Sin(k/9))
+	}
+	st.CPUHistory = append(st.CPUHistory, st.Machine.CPU)
+	st.MemHistory = append(st.MemHistory, 100*float64(st.Machine.MemUsed)/float64(st.Machine.MemTotal))
 	st.Attention = Attention(st)
 	return st
 }

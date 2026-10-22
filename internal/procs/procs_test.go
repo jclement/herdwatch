@@ -105,3 +105,50 @@ func TestSamplerTreeAndRates(t *testing.T) {
 		t.Errorf("missing pid tree = %+v", tr)
 	}
 }
+
+// tcp is a /proc/net/tcp with one listener on 5174 (inode 777) and one
+// established connection (inode 778).
+const tcp = `  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+   0: 00000000:1436 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 777 1 0 100 0 0 10 0
+   1: 0100007F:1436 0100007F:D2F0 01 00000000:00000000 00:00000000 00000000  1000        0 778 1 0 20 4 30 10 -1
+`
+
+func TestParseListen(t *testing.T) {
+	got := ParseListen([]byte(tcp))
+	if len(got) != 1 || got[777] != 5174 {
+		t.Errorf("ParseListen = %v", got)
+	}
+}
+
+func TestPorts(t *testing.T) {
+	f := fakeProc{t.TempDir()}
+	if err := os.MkdirAll(filepath.Join(f.root, "net"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	f.file(t, "net/tcp", tcp)
+	f.proc(t, 10, 1, "node", 0, 1)
+	fd := filepath.Join(f.root, "10", "fd")
+	if err := os.MkdirAll(fd, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, target := range map[string]string{"3": "socket:[777]", "4": "socket:[778]", "5": "/dev/null"} {
+		if err := os.Symlink(target, filepath.Join(fd, name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s := &Sampler{Root: f.root}
+	if got := s.Ports([]int{10, 11}, s.ListenPorts()); len(got) != 1 || got[0] != 5174 {
+		t.Errorf("Ports = %v", got)
+	}
+	// A container's own namespace, read through one of its processes.
+	if err := os.MkdirAll(filepath.Join(f.root, "10", "net"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	f.file(t, "10/net/tcp", tcp)
+	if got := s.NetnsPorts(10); len(got) != 1 || got[0] != 5174 {
+		t.Errorf("NetnsPorts = %v", got)
+	}
+	if got := s.NetnsPorts(99); got != nil {
+		t.Errorf("NetnsPorts(missing) = %v", got)
+	}
+}

@@ -35,6 +35,19 @@ type Collector struct {
 	shellPID map[string]int // pane id -> shell pid, from process-info
 	cmdlines map[int]string
 	host     string
+	cpuHist  []float64
+	memHist  []float64
+}
+
+// historyLen is how many samples the header's sparklines keep.
+const historyLen = 120
+
+func appendHistory(h []float64, v float64) []float64 {
+	h = append(h, v)
+	if len(h) > historyLen {
+		h = h[len(h)-historyLen:]
+	}
+	return h
 }
 
 func NewCollector(cfg Config, src Source) *Collector {
@@ -66,6 +79,12 @@ func (c *Collector) Collect(ctx context.Context) *State {
 	st := &State{At: now, Host: c.host}
 	sample := c.Sampler.Sample()
 	st.Machine = sample.Machine
+	if m := sample.Machine; m.MemTotal > 0 {
+		c.cpuHist = appendHistory(c.cpuHist, m.CPU)
+		c.memHist = appendHistory(c.memHist, 100*float64(m.MemUsed)/float64(m.MemTotal))
+	}
+	st.CPUHistory = append([]float64(nil), c.cpuHist...)
+	st.MemHistory = append([]float64(nil), c.memHist...)
 
 	snap, err := c.Src.Snapshot(ctx)
 	if err != nil {
@@ -178,6 +197,7 @@ func (c *Collector) Collect(ctx context.Context) *State {
 		}
 		res := c.tracker.Observe(p.PaneID, obs, now, c.Cfg.StallAfter)
 		r.Since, r.Approx, r.Activity, r.Stalled = res.Since, res.Approx, res.Activity, res.Stalled
+		r.Group = c.tracker.Settle(p.PaneID, GroupOf(r), now, c.Cfg.Settle)
 		st.AgentsCPU += r.CPU
 		st.AgentsRSS += r.RSS
 		st.Agents = append(st.Agents, r)
@@ -199,6 +219,12 @@ func (c *Collector) Collect(ctx context.Context) *State {
 	byPlace(st.Panes)
 
 	st.Hot = c.hot(sample, append(st.Agents, st.Panes...), now)
+	for _, h := range st.Hot {
+		if h.IsService() {
+			st.ServicesCPU += h.CPU
+			st.ServicesRSS += h.RSS
+		}
+	}
 	st.Attention = Attention(st)
 	return st
 }
@@ -272,6 +298,11 @@ func (c *Collector) foreground(sample *procs.Sample, shell int) string {
 	return ""
 }
 
+var interpreters = map[string]bool{
+	"node": true, "bun": true, "deno": true, "python": true, "python3": true,
+	"ruby": true, "perl": true, "sh": true, "bash": true, "zsh": true,
+}
+
 // ShortCommand trims a command line for display: the program's base name and its arguments.
 func ShortCommand(cl string) string {
 	f := strings.Fields(cl)
@@ -280,71 +311,113 @@ func ShortCommand(cl string) string {
 	}
 	f[0] = filepath.Base(f[0])
 	// "node /path/to/vite dev" reads better as "vite dev".
-	if (f[0] == "node" || f[0] == "bun" || f[0] == "python" || f[0] == "python3") && len(f) > 1 && strings.Contains(f[1], "/") {
+	if interpreters[f[0]] && len(f) > 1 && strings.Contains(f[1], "/") {
 		f = append([]string{filepath.Base(f[1])}, f[2:]...)
 	}
 	return transcript.OneLine(strings.Join(f, " "))
 }
 
-// hot lists the heaviest process trees: panes, containers, and anything else
-// on the machine using a lot of CPU.
+// hot lists what is using the machine: every pane's process tree (agents
+// are kept only when runaway, since their rows show their own figures),
+// containers, and the rest of the machine's processes summed by name.
 func (c *Collector) hot(sample *procs.Sample, rows []Row, now time.Time) []Hot {
 	var hs []Hot
+	// The heaviest single process of each by-name group, which is what runaway is judged on.
+	peak := map[int]*procs.Proc{}
 	counted := map[int]bool{}
+	listen := c.Sampler.ListenPorts()
 	for _, r := range rows {
 		pid := c.shellPID[r.PaneID]
 		if pid <= 0 {
 			continue
 		}
+		pids := []int{pid}
 		for _, d := range sample.Descendants(pid) {
+			counted[d.PID] = true
+			pids = append(pids, d.PID)
+		}
+		counted[pid] = true
+		h := Hot{Kind: KindPane, Label: r.Command, Where: r.Place(), PID: pid, Count: r.Procs, CPU: r.CPU, RSS: r.RSS}
+		if r.IsAgent() {
+			h.Kind, h.Label = KindAgent, r.Label()
+		} else {
+			h.Ports = c.Sampler.Ports(pids, listen)
+		}
+		hs = append(hs, h)
+	}
+	for pid, p := range sample.Procs {
+		if counted[pid] || (!strings.HasPrefix(p.Comm, "containerd-shim") && p.Comm != "conmon") {
+			continue
+		}
+		t := sample.Tree(pid)
+		kids := sample.Descendants(pid)
+		for _, d := range kids {
 			counted[d.PID] = true
 		}
 		counted[pid] = true
-		label := r.Command
-		if r.IsAgent() {
-			label = r.Agent
+		h := Hot{Kind: KindContainer, Label: "container", Where: "docker", PID: pid, Count: t.Count, CPU: t.CPU, RSS: t.RSS}
+		if len(kids) > 0 {
+			h.Label = kids[0].Comm
+			h.Ports, h.Inside = c.Sampler.NetnsPorts(kids[0].PID), true
 		}
-		hs = append(hs, Hot{Label: label, Where: r.Place(), PID: pid, CPU: r.CPU, RSS: r.RSS, Agent: r.IsAgent()})
+		hs = append(hs, h)
 	}
+	byName := map[string]int{}
 	for pid, p := range sample.Procs {
-		if counted[pid] {
+		if counted[pid] || p.RSS == 0 {
 			continue
 		}
-		if strings.HasPrefix(p.Comm, "containerd-shim") || p.Comm == "conmon" {
-			t := sample.Tree(pid)
-			for _, d := range sample.Descendants(pid) {
-				counted[d.PID] = true
-			}
-			name := "container"
-			if kids := sample.Descendants(pid); len(kids) > 0 {
-				name = "container " + kids[0].Comm
-			}
-			hs = append(hs, Hot{Label: name, Where: "docker", PID: pid, CPU: t.CPU, RSS: t.RSS})
+		i, ok := byName[p.Comm]
+		if !ok {
+			i = len(hs)
+			byName[p.Comm] = i
+			hs = append(hs, Hot{Kind: KindProcess, Label: p.Comm, Where: "system", PID: pid})
 		}
-	}
-	for pid, p := range sample.Procs {
-		if counted[pid] || (p.CPU < 20 && p.RSS < 1<<30) {
-			continue
+		h := &hs[i]
+		h.Count++
+		h.CPU += p.CPU
+		h.RSS += p.RSS
+		h.PID = min(h.PID, pid)
+		if q := peak[i]; q == nil || p.CPU > q.CPU || (p.CPU == q.CPU && p.RSS > q.RSS) {
+			peak[i] = p
 		}
-		hs = append(hs, Hot{Label: p.Comm, Where: "system", PID: pid, CPU: p.CPU, RSS: p.RSS})
 	}
 	var out []Hot
-	for _, h := range hs {
-		key := fmt.Sprintf("%d", h.PID)
-		h.For = c.tracker.Hot(key, h.CPU >= c.Cfg.HotCPU, now)
-		h.Runaway = (h.CPU >= c.Cfg.HotCPU && h.For >= c.Cfg.HotFor) || (c.Cfg.HotMem > 0 && h.RSS >= c.Cfg.HotMem)
-		// Agents already show their own CPU and memory; list them here only when runaway.
-		if h.Runaway || (!h.Agent && (h.CPU >= 5 || h.RSS >= 512<<20)) {
+	for i, h := range hs {
+		cpu, rss := h.CPU, h.RSS
+		if q := peak[i]; q != nil {
+			cpu, rss = q.CPU, q.RSS
+		}
+		h.For = c.tracker.Hot(h.Kind+"\x00"+h.Where+"\x00"+h.Label, cpu >= c.Cfg.HotCPU, now)
+		h.Runaway = (cpu >= c.Cfg.HotCPU && h.For >= c.Cfg.HotFor) || (c.Cfg.HotMem > 0 && rss >= c.Cfg.HotMem)
+		switch {
+		case h.Kind == KindAgent && !h.Runaway:
+		case h.Kind == KindProcess && h.CPU < 10 && h.RSS < 256<<20 && !h.Runaway:
+		default:
 			out = append(out, h)
 		}
 	}
-	sort.Slice(out, func(a, b int) bool {
-		if out[a].Runaway != out[b].Runaway {
-			return out[a].Runaway
-		}
-		return out[a].CPU > out[b].CPU || (out[a].CPU == out[b].CPU && out[a].RSS > out[b].RSS)
-	})
+	SortHot(out)
 	return out
+}
+
+// SortHot orders a hot list for display: agents, panes in pane order,
+// containers by name, then other processes by memory, the largest first.
+func SortHot(hs []Hot) {
+	rank := map[string]int{KindAgent: 0, KindPane: 1, KindContainer: 2, KindProcess: 3}
+	sort.SliceStable(hs, func(a, b int) bool {
+		x, y := hs[a], hs[b]
+		if rank[x.Kind] != rank[y.Kind] {
+			return rank[x.Kind] < rank[y.Kind]
+		}
+		switch x.Kind {
+		case KindContainer:
+			return x.Label < y.Label
+		case KindProcess:
+			return x.RSS > y.RSS
+		}
+		return false
+	})
 }
 
 // Attention builds the needs-attention strip from a State's rows and hot list.

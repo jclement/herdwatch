@@ -3,6 +3,7 @@ package watch
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -101,6 +102,55 @@ func TestTrackerSweepAndHot(t *testing.T) {
 	tr.Hot("k", false, t0.Add(2*time.Minute))
 	if d := tr.Hot("k", true, t0.Add(3*time.Minute)); d != 0 {
 		t.Errorf("hot not reset: %v", d)
+	}
+}
+
+func TestTrackerSettle(t *testing.T) {
+	tr := NewTracker()
+	hold := 6 * time.Second
+	at := func(sec int) time.Time { return t0.Add(time.Duration(sec) * time.Second) }
+	settle := func(group string, sec int) string {
+		tr.Observe("p", Observation{Status: "x"}, at(sec), 0)
+		return tr.Settle("p", group, at(sec), hold)
+	}
+	if g := settle(GroupWorking, 0); g != GroupWorking {
+		t.Fatalf("first sight = %s", g)
+	}
+	// A one-refresh flicker to idle does not move the row.
+	if g := settle(GroupIdle, 3); g != GroupWorking {
+		t.Errorf("after 0s idle = %s", g)
+	}
+	if g := settle(GroupWorking, 6); g != GroupWorking {
+		t.Errorf("back to working = %s", g)
+	}
+	// Idle that holds for the settle time does.
+	settle(GroupIdle, 9)
+	if g := settle(GroupIdle, 12); g != GroupWorking {
+		t.Errorf("idle 3s = %s", g)
+	}
+	if g := settle(GroupIdle, 15); g != GroupIdle {
+		t.Errorf("idle 6s = %s", g)
+	}
+	// Without a settle time rows move at once; unknown panes pass through.
+	if g := tr.Settle("p", GroupAttn, at(16), 0); g != GroupAttn {
+		t.Errorf("hold 0 = %s", g)
+	}
+	if g := tr.Settle("nobody", GroupAttn, at(16), hold); g != GroupAttn {
+		t.Errorf("unknown pane = %s", g)
+	}
+}
+
+func TestGroupOf(t *testing.T) {
+	for want, rows := range map[string][]Row{
+		GroupAttn:    {{Status: "blocked"}, {Status: "done"}, {Status: "working", Stalled: true}, {Status: "idle", Offer: true}},
+		GroupWorking: {{Status: "working"}, {Status: "working", Offer: true}},
+		GroupIdle:    {{Status: "idle"}, {Status: "unknown"}},
+	} {
+		for _, r := range rows {
+			if g := GroupOf(r); g != want {
+				t.Errorf("GroupOf(%+v) = %s, want %s", r, g, want)
+			}
+		}
 	}
 }
 
@@ -275,6 +325,87 @@ func TestCollectFromFixture(t *testing.T) {
 	}
 }
 
+// A plain pane running a dev server, a container and a browser, in a fake /proc.
+func TestCollectServicesAndProcesses(t *testing.T) {
+	snap, err := os.ReadFile("../herdr/testdata/snapshot.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	write := func(name, content string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	proc := func(pid, ppid int, comm string, rssPages int) {
+		t.Helper()
+		write(fmt.Sprintf("%d/stat", pid), fmt.Sprintf("%d (%s) S %d 0 0 0 -1 0 0 0 0 0 0 0 0 0 20 0 1 0 0 0 %d 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0", pid, comm, ppid, rssPages))
+		write(fmt.Sprintf("%d/cmdline", pid), comm)
+	}
+	listen := "  sl local rem st tx rx tr retr uid timeout inode\n   0: 00000000:1436 00000000:0000 0A 0:0 0:0 0 1000 0 777 1\n"
+	write("meminfo", "MemTotal: 1000000 kB\nMemAvailable: 500000 kB\n")
+	write("stat", "cpu  0 0 0 0 0 0 0 0\n")
+	write("net/tcp", listen)
+	proc(100, 1, "bash", 100)
+	proc(101, 100, "vite", 50000)
+	if err := os.MkdirAll(filepath.Join(root, "101/fd"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("socket:[777]", filepath.Join(root, "101/fd/3")); err != nil {
+		t.Fatal(err)
+	}
+	proc(200, 1, "containerd-shim", 100)
+	proc(201, 200, "postgres", 100000)
+	write("201/net/tcp", strings.ReplaceAll(listen, "1436", "1538"))
+	proc(300, 1, "chromium", 200000)
+	proc(301, 300, "chromium", 200000)
+	proc(400, 1, "tiny", 10)
+
+	src := &fakeSource{snap: snap, tails: map[string]string{}, pids: map[string]int{"w5Y:p3": 100}}
+	now := t0
+	c := newTestCollector(t, src, &now)
+	c.Sampler = &procs.Sampler{Root: root}
+	st := c.Collect(context.Background())
+
+	got := map[string]Hot{}
+	for _, h := range st.Hot {
+		got[h.Kind+":"+h.Label] = h
+	}
+	if h := got["pane:vite"]; len(h.Ports) != 1 || h.Ports[0] != 5174 || h.Inside {
+		t.Errorf("dev server = %+v", h)
+	}
+	if h := got["container:postgres"]; len(h.Ports) != 1 || h.Ports[0] != 5432 || !h.Inside {
+		t.Errorf("container = %+v", h)
+	}
+	if h := got["process:chromium"]; h.Count != 2 || h.RSS != 400000*uint64(os.Getpagesize()) {
+		t.Errorf("chromium = %+v", h)
+	}
+	if _, ok := got["process:tiny"]; ok {
+		t.Error("tiny process listed")
+	}
+	if st.ServicesRSS == 0 || len(st.CPUHistory) != 1 || len(st.MemHistory) != 1 || st.MemHistory[0] != 50 {
+		t.Errorf("services RSS %d, history %v %v", st.ServicesRSS, st.CPUHistory, st.MemHistory)
+	}
+	// Panes come before containers, containers before other processes.
+	last := -1
+	rank := map[string]int{KindAgent: 0, KindPane: 1, KindContainer: 2, KindProcess: 3}
+	for _, h := range st.Hot {
+		if rank[h.Kind] < last {
+			t.Fatalf("hot list out of order: %+v", st.Hot)
+		}
+		last = rank[h.Kind]
+	}
+	for _, r := range st.Agents {
+		if r.Group != GroupOf(r) {
+			t.Errorf("%s: group %q, want %q on first sight", r.Label(), r.Group, GroupOf(r))
+		}
+	}
+}
+
 func TestCollectHerdrDown(t *testing.T) {
 	src := &fakeSource{err: errors.New("herdr api: server not running")}
 	now := t0
@@ -289,6 +420,7 @@ func TestShortCommandAndFormat(t *testing.T) {
 		"/usr/bin/node /home/dev/app/node_modules/.bin/vite dev --port 5174": "vite dev --port 5174",
 		"/home/dev/.local/bin/be dev":                                        "be dev",
 		"python3 -m http.server":                                             "python3 -m http.server",
+		"sh /home/dev/.herdr/worktrees/be/x/cli/bin/be dev":                  "be dev",
 	} {
 		if got := ShortCommand(in); got != want {
 			t.Errorf("ShortCommand(%q) = %q", in, got)

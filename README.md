@@ -13,24 +13,43 @@ starts, stops or closes anything. The only herdr commands it runs are
 
 ## What it shows
 
-- **Header:** agent counts by state, machine CPU, memory, load and swap, and
-  the CPU and memory used by all agent process trees together.
+- **Header:** agent counts by state, then two btop-style bars:
+  - `CPU`: machine CPU split into agents `█`, services `▓` and everything else `▒`,
+    with a sparkline of the last few minutes and the load average.
+  - `MEM`: memory in use split the same way, with the size of each part, and swap.
+  In colour the parts are coloured solid blocks; in plain text (`--once`) the shading
+  tells them apart. Resident sizes count shared pages more than once, so the parts are
+  scaled down when they add up to more than is in use.
 - **NEEDS YOU:** what is waiting on you, most urgent first:
   - `BLOCKED`: herdr sees an approval or question dialog. The question is read from the pane.
   - `RUNAWAY`: a process tree over `--hot-cpu` for longer than `--hot-for`, or over `--hot-mem`.
   - `STALLED`: herdr says the agent is working, but nothing has changed for `--stall`.
   - `ASKS`: the agent finished and its last message asks you something ("Want me to open the PR?").
-  - `DONE`: finished, and not yet looked at in herdr.
-- **AGENTS:** one row per agent pane, in workspace order: state, Claude (`C`) or
-  Codex (`X`), workspace, agent name, repository and branch, how long it has been in
-  this state, CPU and memory of the pane's process tree, the task (herdr's terminal
-  title) and what it is doing now (its last tool call or message).
-- **PROCESSES & SERVERS:** dev servers and other commands running in plain herdr
-  panes, Docker containers, and anything else on the machine using a lot of CPU or memory.
+  - `DONE`: finished, and not yet looked at in herdr. Three or more share one line.
+- **AGENTS:** one row per agent pane, in three groups: **needs you** (blocked, stalled,
+  asks, done), **working**, then **idle**. Each row: state, Claude (`C`) or Codex (`X`),
+  workspace, agent name, repository and branch, how long it has been in this state, a CPU
+  bar (one full bar is one core) and figure, memory, the task (herdr's terminal title)
+  and what it is doing now (its last tool call or message).
+- **SERVICES:** what plain herdr panes are running (dev servers, watchers) and Docker
+  containers, with the TCP ports they listen on. Container ports are shown in
+  brackets, `(:5432)`: they are the container's own, and the port published on the
+  host may differ.
+- **TOP PROCESSES:** the rest of the machine's heaviest processes, summed by name
+  (`chromium ×31`), largest memory first.
 
-At 120x40 each agent gets two lines (task, then what it is doing) when there is
-room. Wider terminals use a separate DOING column; narrower ones drop columns,
-and when space runs out idle agents are hidden first (`i` shows them).
+### Why rows don't jump around
+
+Inside each group, agents stay in workspace order, so a row only moves when its agent
+changes group. A change must also hold for a few seconds (6s, two refreshes) before
+the row moves, so an agent that flickers between working and idle between tool calls
+stays put; its state cell shows the change at once. CPU is a bar on each row rather
+than a sort order. Press `s` to sort each group by CPU, then by memory, then back.
+
+At 120x40 working agents get two lines (task, then what it is doing) when there is
+room. Wider terminals use a separate DOING column; narrower ones drop columns. When
+space runs out, idle agents are hidden first (`i` shows them), then the bottom tables
+shrink; agents come before the tables.
 
 | | |
 |---|---|
@@ -47,6 +66,7 @@ and when space runs out idle agents are hidden first (`i` shows them).
 | Blocked question, and agents without a session log | `herdr pane read` of the last 30 lines |
 | Repository and branch | `.git/HEAD`, read directly; no `git` process |
 | Machine totals | `/proc/stat`, `/proc/meminfo`, `/proc/loadavg` |
+| Listening ports | `/proc/net/tcp{,6}` matched to the sockets in each pane process's `/proc/<pid>/fd`; for containers, `/proc/<pid>/net/tcp` inside the container |
 
 herdr reports an agent's current state but not when it entered it, so ages
 are measured from when herdwatch first saw the state. On first sight the age is a
@@ -71,7 +91,7 @@ session-log parts work.
 ## Use
 
 ```sh
-herdwatch                  # live dashboard; q quits, r refreshes, i toggles idle agents
+herdwatch                  # live dashboard; q quits, r refreshes, i toggles idle agents, s changes the sort
 herdwatch --demo           # fake agents, no herdr needed
 herdwatch --once           # print one frame as plain text and exit
 herdwatch --once --color --width 160 --height 45
