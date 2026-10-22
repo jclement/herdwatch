@@ -34,7 +34,7 @@ brews:
     repository:
       owner: jclement
       name: homebrew-tap
-      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
     directory: Formula
     homepage: https://github.com/jclement/herdwatch
     description: Read-only terminal dashboard for agentic coding sessions in herdr

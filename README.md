@@ -122,7 +122,7 @@ which publishes the archives and updates the formula in
 git tag -a v0.1.0 -m v0.1.0 && git push origin v0.1.0
 ```
 
-The workflow needs a repository secret `HOMEBREW_TAP_GITHUB_TOKEN`: a token with
+The workflow needs a repository secret `HOMEBREW_TAP_TOKEN`: a token with
 write access to `jclement/homebrew-tap` (a fine-grained PAT with Contents: read and
 write on that repository).
 

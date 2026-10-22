@@ -57,5 +57,5 @@ description = "Validate the goreleaser config and build a local snapshot into di
 run = ["goreleaser check", "goreleaser release --snapshot --clean"]
 
 [tasks.release]
-description = "Publish a release for the current tag (CI only: needs GITHUB_TOKEN and HOMEBREW_TAP_GITHUB_TOKEN)"
+description = "Publish a release for the current tag (CI only: needs GITHUB_TOKEN and HOMEBREW_TAP_TOKEN)"
 run = "goreleaser release --clean"
