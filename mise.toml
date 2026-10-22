@@ -53,8 +53,10 @@ description = "Render demo-mode screenshots into docs/"
 run = "scripts/screenshots.sh"
 
 [tasks.release-check]
-description = "Validate the goreleaser config and build a local snapshot into dist/"
-run = ["goreleaser check", "goreleaser release --snapshot --clean"]
+description = "Build a local release snapshot into dist/ (validates .goreleaser.yaml; publishes nothing)"
+# Not `goreleaser check`: it fails on the deprecated `brews`, which is kept on
+# purpose because a formula, unlike a cask, also installs on Linux.
+run = "goreleaser release --snapshot --clean"
 
 [tasks.release]
 description = "Publish a release for the current tag (CI only: needs GITHUB_TOKEN and HOMEBREW_TAP_TOKEN)"
