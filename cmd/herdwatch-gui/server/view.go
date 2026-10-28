@@ -87,6 +87,7 @@ type Agent struct {
 	Title     string  `json:"title"`
 	Doing     string  `json:"doing"`
 	Question  string  `json:"question,omitempty"`
+	Note      string  `json:"note,omitempty"` // why it needs you, worded as the TUI's strip
 	Focused   bool    `json:"focused"`
 }
 
@@ -134,7 +135,7 @@ func NewView(st *watch.State, cfg watch.Config) View {
 			Kind: kind(r.Agent), Agent: r.Agent, Workspace: r.Place(), Name: r.Label(),
 			Repo: r.Repo, Branch: r.Branch, Age: age(st, r.Since, r.Approx), Order: i,
 			CPU: round1(r.CPU), RSS: r.RSS, Mem: watch.Bytes(r.RSS),
-			Title: r.Title, Doing: r.Doing, Question: r.Question, Focused: r.Focused,
+			Title: r.Title, Doing: r.Doing, Question: r.Question, Note: note(st, r), Focused: r.Focused,
 		})
 	}
 	for _, h := range st.Hot {
@@ -237,4 +238,13 @@ func nonNil(f []float64) []float64 {
 		return []float64{}
 	}
 	return f
+}
+
+// note is the text the needs-you strip would show for this row, so the page
+// can say it on the row itself rather than list the agent twice.
+func note(st *watch.State, r watch.Row) string {
+	for _, a := range watch.Attention(&watch.State{At: st.At, Agents: []watch.Row{r}}) {
+		return a.Text
+	}
+	return ""
 }

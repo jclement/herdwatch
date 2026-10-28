@@ -47,6 +47,22 @@ func TestViewFromDemo(t *testing.T) {
 	if p := strings.Join(ports, " "); !strings.Contains(p, ":5174") || !strings.Contains(p, "(:5432)") {
 		t.Errorf("ports = %q", p)
 	}
+	// Each agent that needs you says why on its own row: the strip's text.
+	notes := 0
+	for _, a := range v.Agents {
+		if a.Note != "" {
+			notes++
+		}
+		if a.Status == "blocked" && a.Note == "" {
+			t.Errorf("blocked %s has no note", a.Name)
+		}
+		if a.Status == "working" && !a.Stalled && a.Note != "" {
+			t.Errorf("working %s has note %q", a.Name, a.Note)
+		}
+	}
+	if notes == 0 {
+		t.Error("no agent has a note")
+	}
 	for _, p := range v.Processes {
 		if p.Kind != watch.KindProcess {
 			t.Errorf("%q (%s) in processes", p.Label, p.Kind)

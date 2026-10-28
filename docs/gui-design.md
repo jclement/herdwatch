@@ -39,8 +39,21 @@ webkitgtk-6.0; the `gtk3` build tag uses webkit2gtk-4.1, which Arch already has.
 ## Look
 
 - Same sections, same order: header (counts, CPU and memory bars split into agents,
-  services and other, with history and swap), NEEDS YOU, AGENTS grouped as needs you /
-  working / idle, then SERVICES and TOP PROCESSES side by side (stacked when narrow).
+  services and other, with history and swap), AGENTS grouped as needs you / working /
+  idle, then SERVICES and TOP PROCESSES side by side (stacked when narrow).
+- One screen, no page scroll (when the window is at least 561×480):
+  - There is no separate NEEDS YOU list, which repeated every agent in it. Each agent in
+    the needs-you group says why on its row, in its state's colour, with the TUI's
+    wording (`watch.Attention` run on that row). Three or more agents that are simply
+    done fold into a line of chips, as the TUI's strip folds them. What is left of the
+    strip, runaway processes, shows above the agents only when there is one.
+  - Idle agents are a line of chips by default; hovering or focusing one shows a card
+    with everything its row would. `i` cycles chips, rows, hidden.
+  - Density (`d`): roomy, compact (one line, except why an agent needs you), dense
+    (smaller, no second lines). Auto, the default, takes the roomiest that fits without
+    the list scrolling, re-chosen every frame and on resize, before the browser paints.
+  - The agents list takes the height that is left and scrolls only if even dense rows
+    do not fit; services and processes are capped and scroll on their own.
 - Rows are keyed by pane, updated in place, and bars animate between frames, so nothing
   flashes. The 6s group settling from the collector applies unchanged.
 - Columns drop as the window narrows (doing, then repo, then workspace); below ~700px

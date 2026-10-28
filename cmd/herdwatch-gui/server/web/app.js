@@ -14,9 +14,12 @@ const GROUPS = [
   { id: "idle", label: "idle" },
 ];
 const STATE_LABEL = { blocked: "blocked", working: "working", done: "done", idle: "idle" };
+const IDLE_MODES = ["chips", "rows", "hidden"];
+const DENSITIES = ["auto", "roomy", "compact", "dense"];
 
 const $ = (id) => document.getElementById(id);
-const prefs = { theme: document.documentElement.dataset.theme || "lcars", sort: "", hideIdle: false };
+const prefs = { theme: document.documentElement.dataset.theme || "lcars", sort: "", idle: "chips", density: "auto" };
+let density = "roomy"; // what is applied: prefs.density, or what auto chose
 let last = null;
 // ?theme= picks a theme for this page only (screenshots); it is not saved.
 const params = new URLSearchParams(location.search);
@@ -24,6 +27,8 @@ const urlTheme = params.get("theme");
 // ?once=1 draws one frame and stops: a headless browser waits for the network
 // to go quiet before it takes a screenshot, and a long-poll never does.
 const once = params.get("once") === "1";
+// ...and without animation, so it never catches a row half faded in.
+if (once) document.documentElement.classList.add("still");
 
 // ---------- preferences ----------
 
@@ -44,7 +49,8 @@ async function loadPrefs() {
     if (p.theme && THEMES.some((t) => t.id === p.theme)) prefs.theme = p.theme;
     if (urlTheme && THEMES.some((t) => t.id === urlTheme)) prefs.theme = urlTheme;
     prefs.sort = p.sort || "";
-    prefs.hideIdle = !!p.hideIdle;
+    if (IDLE_MODES.includes(p.idle)) prefs.idle = p.idle;
+    if (DENSITIES.includes(p.density)) prefs.density = p.density;
   } catch (e) {}
   applyPrefs();
 }
@@ -54,8 +60,11 @@ function applyPrefs() {
   try { localStorage.setItem("herdwatch.theme", prefs.theme); } catch (e) {}
   for (const b of document.querySelectorAll("[data-sort]")) b.classList.toggle("on", b.dataset.sort === prefs.sort);
   for (const b of document.querySelectorAll("[data-theme-id]")) b.classList.toggle("on", b.dataset.themeId === prefs.theme);
-  $("idle-toggle").classList.toggle("on", !prefs.hideIdle);
+  const it = $("idle-toggle");
+  set(it, "idle: " + prefs.idle);
+  it.classList.toggle("on", prefs.idle !== "hidden");
   if (last) render(last);
+  else densityLabel();
 }
 
 function setTheme(id) { prefs.theme = id; applyPrefs(); savePrefs(); }
@@ -64,7 +73,9 @@ function cycleSort() {
   prefs.sort = order[(order.indexOf(prefs.sort) + 1) % order.length];
   applyPrefs(); savePrefs();
 }
-function toggleIdle() { prefs.hideIdle = !prefs.hideIdle; applyPrefs(); savePrefs(); }
+function cycle(list, cur) { return list[(list.indexOf(cur) + 1) % list.length]; }
+function toggleIdle() { prefs.idle = cycle(IDLE_MODES, prefs.idle); applyPrefs(); savePrefs(); }
+function cycleDensity() { prefs.density = cycle(DENSITIES, prefs.density); applyPrefs(); savePrefs(); }
 
 function buildControls() {
   const box = $("themes");
@@ -80,6 +91,7 @@ function buildControls() {
     b.onclick = () => { prefs.sort = b.dataset.sort; applyPrefs(); savePrefs(); };
   }
   $("idle-toggle").onclick = toggleIdle;
+  $("density-toggle").onclick = cycleDensity;
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "t") {
@@ -87,6 +99,7 @@ function buildControls() {
       setTheme(THEMES[(i + 1) % THEMES.length].id);
     } else if (e.key === "s") cycleSort();
     else if (e.key === "i") toggleIdle();
+    else if (e.key === "d") cycleDensity();
   });
 }
 
@@ -219,27 +232,18 @@ function rail(v) {
   });
 }
 
-// ---------- needs you ----------
+// ---------- runaways ----------
 
-function attnItems(v) {
-  const done = v.attention.filter((a) => a.kind === "done");
-  if (done.length < 3) return v.attention;
-  const rest = v.attention.filter((a) => a.kind !== "done");
-  rest.push({ kind: "done", who: `${done.length} agents`, where: "", text: done.map((a) => a.who).join(", "), age: done[0].age });
-  return rest;
-}
-
+// Agents that need you are the first group of the agents list, each saying
+// why on its row, and a herdr error has its banner; what is left of the
+// needs-you strip is runaway processes.
 function attnCount(v) { return v.attention.length; }
 
 function attention(v) {
-  const items = attnItems(v);
-  set($("attn-n"), v.attention.length || "");
-  const ul = $("attn");
-  if (!items.length) {
-    ul.replaceChildren(el("li", "empty", "nothing waiting"));
-    return;
-  }
-  ul.replaceChildren(...items.map((a) => {
+  const items = v.attention.filter((a) => a.kind === "runaway");
+  $("attn-panel").hidden = !items.length;
+  set($("attn-n"), items.length || "");
+  $("attn").replaceChildren(...items.map((a) => {
     const li = el("li", "attn-item k-" + a.kind);
     li.append(el("span", "badge", a.kind), el("span", "who", a.who), el("span", "where", a.where),
       el("span", "text", a.text), el("span", "age", a.age));
@@ -250,6 +254,7 @@ function attention(v) {
 // ---------- agents ----------
 
 const rowNodes = new Map();
+const chipNodes = new Map();
 
 function ordered(agents) {
   const by = prefs.sort;
@@ -305,8 +310,101 @@ function fillRow(r, a, prev) {
   cMem.classList.toggle("big", a.rss >= 1 << 30);
   set(cTask, a.title);
   cTask.title = a.title;
-  set(cDoing, a.doing);
-  cDoing.title = a.doing;
+  // An agent that needs you says why where the others say what they are doing.
+  const doing = a.note || a.doing;
+  set(cDoing, doing);
+  cDoing.title = doing;
+  r.classList.toggle("has-note", !!a.note);
+}
+
+// ---------- chips: agents folded into one line ----------
+
+function chip(a) {
+  let c = chipNodes.get(a.id);
+  if (!c) {
+    c = el("button", "achip");
+    c.append(el("i", "dot"), el("span", "ac-n"), el("b", "ac-cpu"));
+    c.onmouseenter = c.onfocus = () => showPop(c);
+    c.onmouseleave = c.onblur = hidePop;
+    chipNodes.set(a.id, c);
+  }
+  c._a = a;
+  c.className = "achip st-" + stateOf(a);
+  set(c.children[1], a.name);
+  set(c.children[2], a.cpu >= 10 ? fmtCPU(a.cpu) + "%" : "");
+  return c;
+}
+
+function strip(box, key, label, list) {
+  let s = box.querySelector(`.chips[data-key="${key}"]`);
+  if (!s) {
+    s = el("div", "chips");
+    s.dataset.key = key;
+  }
+  const want = [];
+  if (label) want.push(s.querySelector(".chips-label") || el("span", "chips-label", label));
+  for (const a of list) want.push(chip(a));
+  want.forEach((n, i) => { if (s.children[i] !== n) s.insertBefore(n, s.children[i] || null); });
+  while (s.children.length > want.length) s.lastChild.remove();
+  return s;
+}
+
+// The card a chip shows when hovered or focused: everything its row would.
+let popFor = null;
+function showPop(c) {
+  popFor = c;
+  const a = c._a, p = $("pop");
+  const st = stateOf(a);
+  const line = (k, v) => v ? `<div><span>${k}</span>${esc(v)}</div>` : "";
+  p.className = "pop st-" + st;
+  p.innerHTML = `<header><span class="pill">${STATE_LABEL[st] || st}</span><b>${esc(a.name)}</b><em>${esc(a.age)}</em></header>` +
+    line("workspace", a.workspace) + line("repo", a.repo ? a.repo + (a.branch ? "@" + a.branch : "") : "") +
+    line("task", a.title) + line(a.note ? "why" : "doing", a.note || a.doing) +
+    line("uses", `${fmtCPU(a.cpu)}% cpu · ${a.mem}`);
+  p.hidden = false;
+  const r = c.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+  const x = Math.max(8, Math.min(r.left, innerWidth - w - 8));
+  const y = r.bottom + 6 + h > innerHeight ? r.top - h - 6 : r.bottom + 6;
+  p.style.left = x + "px";
+  p.style.top = Math.max(8, y) + "px";
+}
+function hidePop() { popFor = null; $("pop").hidden = true; }
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+}
+
+// ---------- density ----------
+
+// fit applies the roomiest density at which every agent fits without the
+// list scrolling (or the one picked by hand). It runs before the browser
+// paints, so trying the denser ones never shows.
+function fit() {
+  const box = $("agents"), main = box.closest(".main");
+  const tries = prefs.density === "auto" ? DENSITIES.slice(1) : [prefs.density];
+  const fits = () => box.scrollHeight <= box.clientHeight + 1;
+  const tryAll = () => {
+    for (const d of tries) {
+      density = d;
+      for (const x of DENSITIES) box.parentElement.classList.toggle("dens-" + x, x === d);
+      if (fits()) return true;
+    }
+    return false;
+  };
+  main.classList.remove("squeeze");
+  // Still too many: services and processes give up their room before the
+  // list scrolls, and with that room the rows may loosen again.
+  if (!tryAll()) {
+    main.classList.add("squeeze");
+    tryAll();
+  }
+  densityLabel();
+}
+
+function densityLabel() {
+  const b = $("density-toggle");
+  set(b, prefs.density === "auto" ? "fit: " + density : prefs.density);
+  b.classList.toggle("on", prefs.density !== "auto");
 }
 
 function agents(v) {
@@ -319,10 +417,24 @@ function agents(v) {
   for (const [id, node] of rowNodes) before.set(id, node.getBoundingClientRect().top);
 
   const want = [];
-  const seen = new Set();
+  const seen = new Set(), chipped = new Set();
   let hidden = 0;
-  for (const { group, rows } of ordered(v.agents)) {
-    if (!rows.length) continue;
+  for (const { group, rows: all } of ordered(v.agents)) {
+    if (!all.length) continue;
+    let rows = all, folded = [], foldLabel = "";
+    if (group.id === "idle" && prefs.idle === "chips") {
+      rows = [];
+      folded = all;
+    } else if (group.id === "attn") {
+      // Three or more agents that are simply done fold into a line, as the
+      // TUI's strip does; blocked, stalled and asking agents keep rows.
+      const done = all.filter((a) => stateOf(a) === "done");
+      if (done.length >= 3) {
+        rows = all.filter((a) => stateOf(a) !== "done");
+        folded = done;
+        foldLabel = "done";
+      }
+    }
     let head = box.querySelector(`[data-group="${group.id}"]`);
     if (!head) {
       head = el("div", "group-head");
@@ -330,9 +442,9 @@ function agents(v) {
       head.append(el("span", "g-label"), el("span", "g-n"));
     }
     set(head.firstChild, group.label);
-    set(head.lastChild, rows.length);
+    set(head.lastChild, all.length);
     want.push(head);
-    if (group.id === "idle" && prefs.hideIdle) { hidden = rows.length; continue; }
+    if (group.id === "idle" && prefs.idle === "hidden") { hidden = all.length; continue; }
     let prev = null;
     for (const a of rows) {
       let r = rowNodes.get(a.id);
@@ -344,19 +456,27 @@ function agents(v) {
       want.push(r);
       prev = a;
     }
+    if (folded.length) {
+      want.push(strip(box, group.id, foldLabel, folded));
+      for (const a of folded) chipped.add(a.id);
+    }
   }
   if (hidden) {
     let note = box.querySelector(".hidden-note");
     if (!note) note = el("div", "hidden-note");
-    set(note, `${hidden} idle agents hidden · press i to show`);
+    set(note, `${hidden} idle agents hidden · press i to show them`);
     want.push(note);
   }
   if (!v.agents.length) want.push(box.querySelector(".empty") || el("div", "empty", v.err ? "" : "no agents in herdr"));
 
   for (const [id, node] of rowNodes) if (!seen.has(id)) { node.remove(); rowNodes.delete(id); }
+  for (const [id, node] of chipNodes) if (!chipped.has(id)) { node.remove(); chipNodes.delete(id); }
+  if (popFor && !chipNodes.has(popFor._a.id)) hidePop();
+  else if (popFor) showPop(popFor);
   // Put nodes in order, moving only those out of place.
   want.forEach((node, i) => { if (box.children[i] !== node) box.insertBefore(node, box.children[i] || null); });
   while (box.children.length > want.length) box.lastChild.remove();
+  fit();
 
   for (const [id, node] of rowNodes) {
     if (node.classList.contains("enter")) {
@@ -409,11 +529,20 @@ function render(v) {
   last = v;
   header(v);
   attention(v);
-  agents(v);
   set($("svc-n"), v.services.length || "");
   hotRows($("services"), v.services, ["label", "where", "ports", "cpu", "mem"], "no dev servers or containers");
   hotRows($("processes"), v.processes, ["label", "count", "cpu", "mem"], "nothing heavy");
+  // Last, so fitting the agents sees the final size of everything else.
+  agents(v);
 }
+
+// Refit when the window changes size or the fonts arrive.
+let refit = 0;
+addEventListener("resize", () => {
+  cancelAnimationFrame(refit);
+  refit = requestAnimationFrame(() => { if (last) fit(); });
+});
+if (document.fonts) document.fonts.ready.then(() => { if (last) fit(); });
 
 function setConn(ok) {
   const c = $("conn");

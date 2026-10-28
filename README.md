@@ -80,9 +80,13 @@ shows what it is waiting on.
 ## Desktop version
 
 `herdwatch-gui` shows the same thing in a window, with themes: LCARS, Dusk (calm
-dark), Paper (light) and Phosphor (green CRT). `t` or the picker switches theme, `s`
-sorts, `i` hides idle agents; the choice is remembered in
-`~/.config/herdwatch/gui.json`.
+dark), Paper (light) and Phosphor (green CRT). It is laid out to fit one screen:
+agents that need you are the first group of the agents list, each saying why on its row;
+idle agents fold into a line of chips (hover one for its details); rows get tighter as
+agents are added; and only the agents list scrolls, when even the densest rows do not
+fit. `t` or the picker switches theme, `s` sorts, `i` shows idle agents as chips, rows
+or not at all, and `d` picks a density (auto fits the window); the choices are
+remembered in `~/.config/herdwatch/gui.json`.
 
 | | |
 |---|---|

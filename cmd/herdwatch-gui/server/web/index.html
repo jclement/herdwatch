@@ -27,7 +27,8 @@
         <button data-sort="cpu" title="By CPU (s)">cpu</button>
         <button data-sort="mem" title="By memory (s)">mem</button>
       </div>
-      <button class="toggle" id="idle-toggle" title="Show or hide idle agents (i)">idle</button>
+      <button class="toggle" id="idle-toggle" title="Idle agents as chips, rows or hidden (i)">idle</button>
+      <button class="toggle" id="density-toggle" title="Row density: auto fits the window (d)">auto</button>
       <div class="themes" role="group" aria-label="Theme" id="themes"></div>
     </div>
     <div class="clock"><span id="clock">--:--:--</span><span class="conn" id="conn" title="connection"></span></div>
@@ -61,8 +62,9 @@
       </div>
     </section>
 
-    <section class="panel attn">
-      <h2><span>needs you</span><em id="attn-n"></em></h2>
+    <!-- Agents that need you are the first group below; this strip is for what is not an agent. -->
+    <section class="panel attn" id="attn-panel" hidden>
+      <h2><span>runaway</span><em id="attn-n"></em></h2>
       <ul class="attn-list" id="attn"></ul>
     </section>
 
@@ -93,9 +95,10 @@
   <div class="elbow elbow-bottom" aria-hidden="true"></div>
   <footer class="foot">
     <span id="foot-info"></span>
-    <span class="keys">read-only · <kbd>s</kbd> sort · <kbd>i</kbd> idle · <kbd>t</kbd> theme</span>
+    <span class="keys">read-only · <kbd>s</kbd> sort · <kbd>i</kbd> idle · <kbd>d</kbd> density · <kbd>t</kbd> theme</span>
   </footer>
 </div>
+<div class="pop" id="pop" role="tooltip" hidden></div>
 <script src="app.js"></script>
 </body>
 </html>

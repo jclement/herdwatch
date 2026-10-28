@@ -165,7 +165,7 @@ kbd { font: 600 .85em var(--mono); padding: 0 .35em; border: 1px solid var(--lin
 .frame {
   display: grid;
   grid-template-columns: var(--rail-w) minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas: "elbowT top" "rail main" "elbowB foot";
   min-height: 100vh;
 }
@@ -372,6 +372,8 @@ kbd { font: 600 .85em var(--mono); padding: 0 .35em; border: 1px solid var(--lin
 .st-working { --s: var(--st-working); --chip: var(--st-working); }
 .st-idle { --s: var(--st-idle); --chip: var(--st-idle); }
 .row.st-idle .c-name, .row.st-idle .c-task { color: var(--dim); font-weight: 500; }
+/* Why an agent needs you, in its state's colour where the others say what they are doing. */
+.row.has-note .c-doing { color: var(--s); }
 .row.st-blocked .pill { animation: glow 1.6s ease-in-out infinite alternate; }
 
 .group-head {
@@ -393,8 +395,11 @@ kbd { font: 600 .85em var(--mono); padding: 0 .35em; border: 1px solid var(--lin
       [age] 60px [cpu] 88px [mem] 54px [task] minmax(120px, 2.4fr);
   }
   .grid-head .c-doing, .row .c-doing { display: none; }
-  .row.st-working .c-doing { display: block; grid-column: 3 / -1; grid-row: 2; font-size: .92em; padding-top: 1px; }
-  .row.st-working .c-doing::before { content: "↳ "; color: var(--faint); }
+  .row.st-working .c-doing, .row.has-note .c-doing { display: block; grid-column: 3 / -1; grid-row: 2; font-size: .92em; padding-top: 1px; }
+  .row.st-working .c-doing::before, .row.has-note .c-doing::before { content: "↳ "; color: var(--faint); }
+  /* Tighter: only why an agent needs you keeps its second line. Densest: none do. */
+  .dens-compact .row.st-working:not(.has-note) .c-doing { display: none; }
+  .dens-dense .row .c-doing { display: none !important; }
 }
 @container agents (max-width: 860px) {
   .grid-head, .row {
@@ -408,9 +413,57 @@ kbd { font: 600 .85em var(--mono); padding: 0 .35em; border: 1px solid var(--lin
   .row { grid-template-columns: 78px minmax(0, 1fr) auto auto; row-gap: 2px; padding: 7px 8px; }
   .row .c-kind, .row .c-age { display: none; }
   .row .c-task { grid-column: 2 / -1; grid-row: 2; color: var(--dim); }
-  .row.st-working .c-doing { grid-column: 2 / -1; grid-row: 3; }
+  .row.st-working .c-doing, .row.has-note .c-doing { grid-column: 2 / -1; grid-row: 3; }
+  .dens-compact .row .c-task, .dens-dense .row .c-task { display: none; }
   .c-cpu .mini { width: 30px; }
 }
+
+/* ---------- density ---------- */
+
+.dens-compact .row { padding-top: 2px; padding-bottom: 2px; }
+.dens-compact .group-head { margin-top: 6px; }
+.dens-dense { font-size: .9em; }
+.dens-dense .row { padding-top: 0; padding-bottom: 0; }
+.dens-dense .pill { padding-top: 0; padding-bottom: 0; }
+.dens-dense .group-head { margin: 4px 0 0; }
+.dens-dense .chips { padding-top: 2px; gap: 3px 5px; }
+.dens-dense .achip { padding-top: 0; padding-bottom: 0; }
+
+/* ---------- chips: agents folded into one line ---------- */
+
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; padding: 5px 8px 3px; }
+.chips-label {
+  font-size: .72em; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--s, var(--st-done)); margin-right: 2px;
+}
+.achip {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 240px;
+  padding: 1px 10px 1px 8px; border-radius: 99px; cursor: default;
+  border: 1px solid color-mix(in srgb, var(--s) 35%, transparent);
+  background: color-mix(in srgb, var(--s) 8%, transparent);
+  font-size: .92em; color: var(--fg);
+  transition: background-color .15s;
+}
+.achip.st-idle { color: var(--dim); }
+.achip:hover, .achip:focus-visible { background: color-mix(in srgb, var(--s) 22%, transparent); outline: none; }
+.achip .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--s); }
+.achip .ac-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.achip .ac-cpu { font: 500 .88em var(--mono); color: var(--warm); }
+.achip .ac-cpu:empty { display: none; }
+
+/* The card a chip shows. */
+.pop {
+  position: fixed; z-index: 20; pointer-events: none;
+  width: max-content; max-width: min(440px, calc(100vw - 16px));
+  padding: 10px 12px; border-radius: var(--radius);
+  background: var(--panel-2); color: var(--fg);
+  border: 1px solid var(--line); border-left: 3px solid var(--s, var(--line));
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+.pop header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.pop header em { margin-left: auto; padding-left: 12px; font: normal .9em var(--mono); color: var(--dim); }
+.pop div { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 10px; padding: 1px 0; overflow-wrap: anywhere; }
+.pop div span { color: var(--dim); font-size: .8em; text-transform: uppercase; letter-spacing: .07em; padding-top: .15em; }
 
 /* ---------- services and processes ---------- */
 
@@ -436,6 +489,37 @@ kbd { font: 600 .85em var(--mono); padding: 0 .35em; border: 1px solid var(--lin
 .tbl .c-mem { text-align: right; }
 .tbl.runaway { background: color-mix(in srgb, var(--st-runaway) 12%, transparent); }
 .tbl.runaway .c-label { color: var(--st-runaway); }
+
+/* ---------- one screen ---------- */
+
+/* The page itself never scrolls when there is room for a frame: the meters
+   and runaways stay put, the agents list takes what is left and scrolls only
+   if even the densest rows do not fit, and services and processes are capped. */
+@media (min-width: 561px) and (min-height: 480px) {
+  html, body { overflow: hidden; }
+  .frame { height: 100vh; min-height: 0; }
+  .main { min-height: 0; overflow: hidden; }
+  .main > * { flex: none; }
+  .main > .agents { flex: 1 1 auto; min-height: 140px; display: flex; flex-direction: column; }
+  .agents .rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+  /* Services and processes keep their height until even dense agents do not
+     fit; then (.squeeze, set by fit()) they give way first, down to a row or two. */
+  .bottom { display: flex; min-height: 0; }
+  .bottom > .services { flex: 58 1 0; }
+  .bottom > .processes { flex: 42 1 0; }
+  .bottom > .panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .bottom .rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .squeeze > .bottom { flex: 0 1 auto; min-height: 118px; }
+  .squeeze .legend { display: none; }
+  .rail { min-height: 0; overflow: hidden; }
+}
+@media (min-width: 561px) and (min-height: 480px) and (max-width: 1100px) {
+  .bottom { flex-direction: column; }
+  .bottom > .services, .bottom > .processes { flex: 1 1 auto; }
+  /* Stacked and squeezed: top processes, the least of it, goes first. */
+  .squeeze > .bottom > .processes { display: none; }
+}
+.rows { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 
 /* ---------- footer ---------- */
 
@@ -464,6 +548,7 @@ kbd { font: 600 .85em var(--mono); padding: 0 .35em; border: 1px solid var(--lin
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
 
 /* ---------- Paper ---------- */
 
@@ -488,13 +573,15 @@ kbd { font: 600 .85em var(--mono); padding: 0 .35em; border: 1px solid var(--lin
 [data-theme="phosphor"] .bar i, [data-theme="phosphor"] .mini i { box-shadow: 0 0 8px currentColor; }
 [data-theme="phosphor"] .bar i + i { box-shadow: inset 2px 0 0 var(--bg); }
 [data-theme="phosphor"] .attn-item { border-radius: 0; }
+[data-theme="phosphor"] .achip { border-radius: 0; border-style: dashed; background: transparent; }
+[data-theme="phosphor"] .pop { border-radius: 0; background: #020a04; box-shadow: 0 0 14px color-mix(in srgb, var(--fg) 25%, transparent); }
 [data-theme="phosphor"] .brand::before { content: "> "; color: var(--dim); }
 [data-theme="phosphor"] .brand::after { content: "_"; animation: pulse .8s steps(1) infinite; }
 
 /* ---------- LCARS ---------- */
 
 [data-theme="lcars"] .frame {
-  grid-template-rows: auto 1fr 64px;
+  grid-template-rows: auto minmax(0, 1fr) 64px;
   padding: 10px 10px 10px 10px;
 }
 [data-theme="lcars"] .elbow, [data-theme="lcars"] .rail, [data-theme="lcars"] .topbar { display: block; }
@@ -522,9 +609,12 @@ kbd { font: 600 .85em var(--mono); padding: 0 .35em; border: 1px solid var(--lin
   content: ""; position: absolute; left: 0; top: 28px; width: 30px; height: 30px;
   background: radial-gradient(circle at 100% 100%, transparent 29.5px, var(--elbow) 30px);
 }
+/* First line: the clock, then the title to the right; counts and controls below. */
 [data-theme="lcars"] .title {
-  width: 100%; justify-content: flex-end; margin-top: 34px; padding-left: 40px;
+  flex: 1 1 auto; justify-content: flex-end; margin-top: 34px;
 }
+[data-theme="lcars"] .top::after { content: ""; flex-basis: 100%; }
+[data-theme="lcars"] .counts, [data-theme="lcars"] .controls { order: 1; }
 [data-theme="lcars"] .brand {
   font-size: 2.6em; font-weight: 600; line-height: .95; letter-spacing: .04em; text-transform: uppercase;
   color: var(--accent);
@@ -547,19 +637,22 @@ kbd { font: 600 .85em var(--mono); padding: 0 .35em; border: 1px solid var(--lin
 [data-theme="lcars"] .themes button.on { background: var(--bar-2); }
 [data-theme="lcars"] .toggle.on { background: var(--bar-3); }
 [data-theme="lcars"] .swatch { display: none; }
-[data-theme="lcars"] .clock { font-family: var(--font); font-size: 1.5em; color: var(--bar-2); letter-spacing: .05em; }
+[data-theme="lcars"] .clock {
+  order: -1; align-self: flex-end; margin-top: 34px; padding-left: 40px;
+  font-family: var(--font); font-size: 1.5em; color: var(--bar-2); letter-spacing: .05em;
+}
 
 /* The rail: coloured blocks carrying live figures, then filler to the elbow. */
 [data-theme="lcars"] .rail { display: flex; flex-direction: column; gap: 6px; }
 [data-theme="lcars"] .rail-block {
   display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end;
-  min-height: 62px; padding: 4px 10px 4px; color: #000;
+  min-height: clamp(36px, 7vh, 62px); padding: 4px 10px 4px; color: #000;
   text-transform: uppercase; letter-spacing: .05em;
 }
 [data-theme="lcars"] .rb-label { font-size: .78em; opacity: .8; }
 [data-theme="lcars"] .rb-value { font-size: 1.7em; font-weight: 600; line-height: 1; }
 [data-theme="lcars"] .rb0 { background: #ff9900; }
-[data-theme="lcars"] .rb1 { background: #ff5555; min-height: 84px; }
+[data-theme="lcars"] .rb1 { background: #ff5555; min-height: clamp(44px, 9.5vh, 84px); }
 [data-theme="lcars"] .rb2 { background: #ffcc99; }
 [data-theme="lcars"] .rb3 { background: #9999ff; }
 [data-theme="lcars"] .rb4 { background: #cc99cc; }
@@ -623,6 +716,14 @@ kbd { font: 600 .85em var(--mono); padding: 0 .35em; border: 1px solid var(--lin
 [data-theme="lcars"] .group-head[data-group="idle"] { --gcol: #9999cc; }
 [data-theme="lcars"] .demo-tag { background: var(--bar-2); border-radius: 10px; }
 [data-theme="lcars"] .conn { box-shadow: none; }
+[data-theme="lcars"] .achip {
+  border: 0; border-radius: 12px 0 0 12px; padding-left: 10px;
+  background: color-mix(in srgb, var(--s) 22%, #000); color: var(--bar-2); letter-spacing: .03em;
+}
+[data-theme="lcars"] .achip .dot { border-radius: 2px; }
+[data-theme="lcars"] .achip:hover { background: color-mix(in srgb, var(--s) 45%, #000); }
+[data-theme="lcars"] .pop { border-radius: 0 18px 18px 0; background: #0b0b10; border: 0; border-left: 10px solid var(--s); }
+[data-theme="lcars"] .pop header b { color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
 
 @media (max-width: 760px) {
   [data-theme="lcars"] { --rail-w: 56px; }

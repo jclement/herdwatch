@@ -138,9 +138,10 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 
 // Prefs is what the page remembers between runs.
 type Prefs struct {
-	Theme    string `json:"theme,omitempty"`
-	Sort     string `json:"sort,omitempty"`
-	HideIdle bool   `json:"hideIdle,omitempty"`
+	Theme   string `json:"theme,omitempty"`
+	Sort    string `json:"sort,omitempty"`
+	Idle    string `json:"idle,omitempty"`    // "chips" (default), "rows" or "hidden"
+	Density string `json:"density,omitempty"` // "auto" (default), "roomy", "compact" or "dense"
 }
 
 func (s *Server) getPrefs(w http.ResponseWriter, _ *http.Request) {
