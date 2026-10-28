@@ -61,3 +61,62 @@ run = "goreleaser release --snapshot --clean"
 [tasks.release]
 description = "Publish a release for the current tag (CI only: needs GITHUB_TOKEN and HOMEBREW_TAP_TOKEN)"
 run = "goreleaser release --clean"
+
+# herdwatch-gui: the desktop version, a separate Go module in cmd/herdwatch-gui.
+# It needs cgo and webkit2gtk-4.1 (the `gtk3` tag; Wails v3's default is GTK4
+# with webkitgtk-6.0). Kept out of `check` above so the terminal binary's gate
+# and its CGO-free release build do not need a webview.
+
+[tasks."gui:build"]
+description = "Build ./bin/herdwatch-gui (needs cgo and webkit2gtk-4.1)"
+dir = "cmd/herdwatch-gui"
+env = { CGO_ENABLED = "1" }
+run = "go build -tags gtk3 -trimpath -ldflags='-s -w' -o ../../bin/herdwatch-gui ."
+
+[tasks."gui:dev"]
+description = "Open the desktop dashboard on live herdr (run it in its own herdr tab)"
+dir = "cmd/herdwatch-gui"
+env = { CGO_ENABLED = "1" }
+run = "go run -tags gtk3 ."
+
+[tasks."gui:demo"]
+description = "Open the desktop dashboard with fake agents"
+dir = "cmd/herdwatch-gui"
+env = { CGO_ENABLED = "1" }
+run = "go run -tags gtk3 . --demo"
+
+[tasks."gui:serve"]
+description = "Serve the dashboard page to a browser on 127.0.0.1:7878 (its own herdr tab); flags after --"
+dir = "cmd/herdwatch-gui"
+env = { CGO_ENABLED = "1" }
+run = "go run -tags gtk3 . --serve 127.0.0.1:7878"
+
+[tasks."gui:test"]
+description = "Run the GUI's unit tests (with the race detector)"
+dir = "cmd/herdwatch-gui"
+env = { CGO_ENABLED = "1" }
+run = "go test -tags gtk3 -race ./..."
+
+[tasks."gui:lint"]
+description = "Vet, lint and format-check the GUI (never modifies files)"
+dir = "cmd/herdwatch-gui"
+env = { CGO_ENABLED = "1" }
+run = [
+  "test -z \"$(gofmt -l .)\" || { gofmt -l .; echo 'gofmt: files need formatting (mise run gui:fmt)'; exit 1; }",
+  "go vet -tags gtk3 ./...",
+  "golangci-lint run --build-tags gtk3 ./...",
+  "node --check server/web/app.js",
+]
+
+[tasks."gui:fmt"]
+description = "Format the GUI's Go code"
+dir = "cmd/herdwatch-gui"
+run = ["gofmt -w .", "go mod tidy"]
+
+[tasks."gui:check"]
+description = "gui:lint + gui:test: the GUI's gate"
+depends = ["gui:lint", "gui:test"]
+
+[tasks."gui:screenshots"]
+description = "Render demo-mode screenshots of each theme into docs/gui-*.png (headless Chromium)"
+run = "scripts/gui-screenshots.sh"

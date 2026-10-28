@@ -77,6 +77,35 @@ session log nor its pane output (ignoring spinners and timers) has changed for
 the stall time. A long build or a `wait` command will trip it; the DOING text
 shows what it is waiting on.
 
+## Desktop version
+
+`herdwatch-gui` shows the same thing in a window, with themes: LCARS, Dusk (calm
+dark), Paper (light) and Phosphor (green CRT). `t` or the picker switches theme, `s`
+sorts, `i` hides idle agents; the choice is remembered in
+`~/.config/herdwatch/gui.json`.
+
+| | |
+|---|---|
+| LCARS | ![LCARS](docs/gui-lcars-1440x960.png) |
+| Dusk | ![Dusk](docs/gui-dusk-1440x960.png) |
+| Paper | ![Paper](docs/gui-paper-1440x960.png) |
+| Phosphor | ![Phosphor](docs/gui-phosphor-1440x960.png) |
+
+It is a separate program (`cmd/herdwatch-gui`, its own Go module) that collects with
+the same code as the terminal dashboard, so it is read-only in the same way and runs the
+same three herdr commands. It takes the same flags, plus:
+
+```sh
+herdwatch-gui                          # open the window
+herdwatch-gui --demo                   # fake agents
+herdwatch-gui --serve 127.0.0.1:7878   # no window: serve the page to a browser (loopback only)
+```
+
+It is built with [Wails v3](https://v3.wails.io) and needs cgo and webkit2gtk-4.1 on
+Linux (`pacman -S webkit2gtk-4.1`, `apt install libwebkit2gtk-4.1-dev`). It is not in
+the release archives or the Homebrew formula yet; build it with `mise run gui:build`.
+The design is in [docs/gui-design.md](docs/gui-design.md).
+
 ## Install
 
 ```sh
@@ -126,6 +155,10 @@ mise run build         # ./bin/herdwatch
 mise run screenshots   # regenerate docs/*.png and docs/*.txt from demo mode
 mise run release-check # validate .goreleaser.yaml and build a snapshot into dist/
 ```
+
+The desktop version has its own tasks, kept out of `check` so the terminal gate needs no
+webview: `gui:build` (`./bin/herdwatch-gui`), `gui:dev`, `gui:demo`, `gui:serve`,
+`gui:test`, `gui:lint`, `gui:fmt`, `gui:check` and `gui:screenshots`.
 
 The parsing tests replay sanitised recordings of real herdr output in
 `internal/herdr/testdata` and `internal/watch/testdata`. The demo frame at

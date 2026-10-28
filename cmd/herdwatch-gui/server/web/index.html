@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>herdwatch</title>
+<link rel="stylesheet" href="app.css">
+<script>
+  // Apply the remembered theme before first paint, so nothing flashes.
+  try { document.documentElement.dataset.theme = localStorage.getItem("herdwatch.theme") || "lcars"; } catch (e) {}
+</script>
+</head>
+<body>
+<div class="frame">
+  <div class="elbow elbow-top" aria-hidden="true"></div>
+  <header class="top">
+    <div class="topbar" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="title">
+      <span class="brand">herdwatch</span>
+      <span class="host" id="host"></span>
+      <span class="demo-tag" id="demo" hidden>demo</span>
+    </div>
+    <div class="counts" id="counts"></div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Sort agents">
+        <button data-sort="" title="Workspace order (s)">place</button>
+        <button data-sort="cpu" title="By CPU (s)">cpu</button>
+        <button data-sort="mem" title="By memory (s)">mem</button>
+      </div>
+      <button class="toggle" id="idle-toggle" title="Show or hide idle agents (i)">idle</button>
+      <div class="themes" role="group" aria-label="Theme" id="themes"></div>
+    </div>
+    <div class="clock"><span id="clock">--:--:--</span><span class="conn" id="conn" title="connection"></span></div>
+  </header>
+
+  <nav class="rail" aria-hidden="true" id="rail"></nav>
+
+  <main class="main">
+    <div class="error" id="error" hidden></div>
+
+    <section class="meters">
+      <div class="meter" id="cpu">
+        <span class="m-label">cpu</span>
+        <div class="bar stacked"><i class="s-agents"></i><i class="s-services"></i><i class="s-other"></i></div>
+        <span class="m-value"></span>
+        <svg class="spark" viewBox="0 0 120 32" preserveAspectRatio="none"><path class="area"/><path class="line"/></svg>
+        <span class="m-extra"></span>
+      </div>
+      <div class="meter" id="mem">
+        <span class="m-label">mem</span>
+        <div class="bar stacked"><i class="s-agents"></i><i class="s-services"></i><i class="s-other"></i></div>
+        <span class="m-value"></span>
+        <svg class="spark" viewBox="0 0 120 32" preserveAspectRatio="none"><path class="area"/><path class="line"/></svg>
+        <span class="m-extra"></span>
+      </div>
+      <div class="legend" id="legend">
+        <span><i class="sw s-agents"></i>agents <b data-k="agents"></b></span>
+        <span><i class="sw s-services"></i>services <b data-k="services"></b></span>
+        <span><i class="sw s-other"></i>other <b data-k="other"></b></span>
+        <span class="swap" data-k="swap"></span>
+      </div>
+    </section>
+
+    <section class="panel attn">
+      <h2><span>needs you</span><em id="attn-n"></em></h2>
+      <ul class="attn-list" id="attn"></ul>
+    </section>
+
+    <section class="panel agents">
+      <h2><span>agents</span><em id="agents-n"></em><small id="agents-sort"></small></h2>
+      <div class="grid-head">
+        <span class="c-state">state</span><span class="c-kind">k</span><span class="c-ws">workspace</span>
+        <span class="c-name">agent</span><span class="c-repo">repo@branch</span><span class="c-age">for</span>
+        <span class="c-cpu">cpu</span><span class="c-mem">mem</span><span class="c-task">task</span><span class="c-doing">doing</span>
+      </div>
+      <div class="rows" id="agents"></div>
+    </section>
+
+    <div class="bottom">
+      <section class="panel services">
+        <h2><span>services</span><em id="svc-n"></em></h2>
+        <div class="tbl svc-head"><span>name</span><span>where</span><span>ports</span><span>cpu</span><span>mem</span></div>
+        <div class="rows" id="services"></div>
+      </section>
+      <section class="panel processes">
+        <h2><span>top processes</span></h2>
+        <div class="tbl proc-head"><span>name</span><span>n</span><span>cpu</span><span>mem</span></div>
+        <div class="rows" id="processes"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="elbow elbow-bottom" aria-hidden="true"></div>
+  <footer class="foot">
+    <span id="foot-info"></span>
+    <span class="keys">read-only · <kbd>s</kbd> sort · <kbd>i</kbd> idle · <kbd>t</kbd> theme</span>
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
